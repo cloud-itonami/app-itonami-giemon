@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-giemon
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.giemonrobotics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-giemon")
+  (:iri-base "https://itonami.cloud/ns/giemon-robotics#")
+
+  (class :giemon-robotics/GiemonProductModel
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-robotics/DomainGovernedArtifact])
+    (:primary-key :giemon-robotics/entityId)
+    (:required [:giemon-robotics/entityId :giemon-robotics/productName :giemon-robotics/productFamily :giemon-robotics/articulationAxisCount :giemon-robotics/developmentStage :giemon-robotics/adrReference :giemon-robotics/urdfPath])
+    (:invariant "A product model must have a valid URDF and EDN fixture before its development stage can be promoted beyond in-design.")
+    (:meaning "Governs the lifecycle transitions of Giemon robot product models from design through shipping."))
+
+  (class :giemon-robotics/ArticulationKinematics
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-robotics/DomainGovernedArtifact])
+    (:primary-key :giemon-robotics/entityId)
+    (:required [:giemon-robotics/entityId :giemon-robotics/jointCount :giemon-robotics/maxTorqueNm :giemon-robotics/reachMm :giemon-robotics/validationStatus :giemon-robotics/validationTimestamp :giemon-robotics/isTorqueValidated])
+    (:invariant "No joint command may exceed the maxTorqueNm or reachMm recorded in the associated ArticulationKinematics record.")
+    (:meaning "Defines the torque and reach limits that constrain joint actuation for any Giemon robot."))
+
+  (class :giemon-robotics/SimulationBenchmark
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-robotics/DomainGovernedArtifact])
+    (:primary-key :giemon-robotics/entityId)
+    (:required [:giemon-robotics/entityId :giemon-robotics/benchmarkId :giemon-robotics/evidencePath :giemon-robotics/hermesProfile :giemon-robotics/scoreValue :giemon-robotics/runTimestamp :giemon-robotics/isPassing])
+    (:invariant "A SimulationBenchmark record must reference an existing HermesProfile and have a non-empty evidencePath before it can be marked as passing.")
+    (:meaning "Ensures that every simulation benchmark run produces a traceable evidence artifact linked to its Hermes profile."))
+
+  (class :giemon-robotics/HermesProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-robotics/DomainGovernedArtifact])
+    (:primary-key :giemon-robotics/entityId)
+    (:required [:giemon-robotics/entityId :giemon-robotics/profileName :giemon-robotics/profileType :giemon-robotics/soulContent :giemon-robotics/configPath :giemon-robotics/cronJobCount :giemon-robotics/isActive])
+    (:invariant "When isGovernanceDelegated is true, the Kaigo governor wrapper must not implement safety logic independently of the shared library.")
+    (:meaning "Encapsulates the pattern where Giemon Kaigo delegates cross-cutting mission safety to the shared kotoba-lang/robotics governor."))
+
+  (class :giemon-robotics/GiemonKaigoApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-robotics/DomainGovernedArtifact])
+    (:primary-key :giemon-robotics/entityId)
+    (:required [:giemon-robotics/entityId :giemon-robotics/applicationName :giemon-robotics/adrReference :giemon-robotics/governorWrapper :giemon-robotics/governanceDelegation :giemon-robotics/careScenarioCount :giemon-robotics/isGovernanceDelegated])
+    (:invariant "A SplitContract with isEnforced true must have a valid contractEdnPath and a splitRatio between 0.0 and 1.0.")
+    (:meaning "Maintains the integrity of responsibility splits between Kami provider subsystems as defined by split contracts."))
+
+  (class :giemon-robotics/SplitContract
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-robotics/DomainGovernedArtifact])
+    (:primary-key :giemon-robotics/entityId)
+    (:required [:giemon-robotics/entityId :giemon-robotics/contractName :giemon-robotics/providerName :giemon-robotics/contractEdnPath :giemon-robotics/splitRatio :giemon-robotics/isEnforced :giemon-robotics/enforcedSince])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A contract record defining how the Kami provider splits responsibilities across Giemon subsystems."))
+
+  (relation :giemon-robotics/productHasKinematics
+    (:from :giemon-robotics/GiemonProductModel)
+    (:to :giemon-robotics/ArticulationKinematics)
+    (:foreign-key :giemon-robotics/entityId))
+
+  (relation :giemon-robotics/benchmarkRunsOnProfile
+    (:from :giemon-robotics/SimulationBenchmark)
+    (:to :giemon-robotics/HermesProfile)
+    (:foreign-key :giemon-robotics/entityId))
+
+  (relation :giemon-robotics/kaigoUsesProduct
+    (:from :giemon-robotics/GiemonKaigoApplication)
+    (:to :giemon-robotics/GiemonProductModel)
+    (:foreign-key :giemon-robotics/entityId))
+
+  (relation :giemon-robotics/productGovernedByKaigo
+    (:from :giemon-robotics/GiemonProductModel)
+    (:to :giemon-robotics/GiemonKaigoApplication)
+    (:foreign-key :giemon-robotics/entityId))
+
+  (relation :giemon-robotics/contractCoversProduct
+    (:from :giemon-robotics/SplitContract)
+    (:to :giemon-robotics/GiemonProductModel)
+    (:foreign-key :giemon-robotics/entityId))
+
+  (action :giemon-robotics/validate-articulation-torque
+    (:target :giemon-robotics/ArticulationKinematics)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp."))
+
+  (action :giemon-robotics/promote-product-stage
+    (:target :giemon-robotics/GiemonProductModel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping."))
+
+  (action :giemon-robotics/record-benchmark-evidence
+    (:target :giemon-robotics/SimulationBenchmark)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run."))
+
+  (action :giemon-robotics/activate-hermes-profile
+    (:target :giemon-robotics/HermesProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Toggles the active state of a Hermes simulation profile and records the activation timestamp."))
+
+  (action :giemon-robotics/sync-kaigo-governance
+    (:target :giemon-robotics/GiemonKaigoApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library."))
+
+  (action :giemon-robotics/enforce-split-contract
+    (:target :giemon-robotics/SplitContract)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates or deactivates enforcement of a Kami provider split contract and records the enforcement timestamp."))
+
+)

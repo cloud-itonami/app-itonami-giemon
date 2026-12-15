@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-giemon-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiGiemon",
+  "ontologySha256": "fd1103092495d8a252ed26f5a54e79ae242c82b80510cc12c092689adad75d60",
+  "ontologyMetadataSha256": "c84d4a54bb38921e4bdc3b02ff2923fde4db314ad9fcb2032f493bce7e07a48c",
+  "sdkTreeSha256": "e6be8b9ffa130e8bcc968af231627ec48124e21a41b1af070e8f6f0f16bef75b",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "9a2b947d5920ef06d81a1bb85e3475171188d3fe6304ffaa58868ec10b0b15d6"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "c2ac2f2774819b9c6e2a8096517a14ed350c0923942bbc2ffb52ea5edc927292"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "b9760546b4f9b4cbe00a10635ddd6f4122086420633e55af4d97591791dec4be"
+    },
+    {
+      "path": "sdk/ontology/actions/activateHermesProfile.ts",
+      "sha256": "c6a763e431e5486761237aefbfdef8a246112af9f441c24877da757f9e0cab3c"
+    },
+    {
+      "path": "sdk/ontology/actions/enforceSplitContract.ts",
+      "sha256": "a1ec6f1a8dee89daa810737ebe0487d4a929afccae9682a13ee9bf9c6c17b84f"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteProductStage.ts",
+      "sha256": "c1b4f72bf97edaa7c7b6b4bfe90bc0211cac5047bed809c61ef425b7c824ea95"
+    },
+    {
+      "path": "sdk/ontology/actions/recordBenchmarkEvidence.ts",
+      "sha256": "317d1ca14a80458fd2808afbe635bef2bf7fee03426de254abf61c4763f4706e"
+    },
+    {
+      "path": "sdk/ontology/actions/syncKaigoGovernance.ts",
+      "sha256": "8cb281c403e1c824160736a0d2f7ac010955c28cfd673fb73305cefb28625e23"
+    },
+    {
+      "path": "sdk/ontology/actions/validateArticulationTorque.ts",
+      "sha256": "6984036835fe2570e50938e1fc8d1d795e6640c65cf44500bfef7edd9991b409"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f5a8b1b584a0a94105ef10dd3a47f7be1fb11dbaeb32a2e05cfc0aaf8fc5be49"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "3ca3c4207d1bf76c73542d0f43479f624c9a4582716cad43e7d8d8435f4f0647"
+    },
+    {
+      "path": "sdk/ontology/objects/ArticulationKinematics.ts",
+      "sha256": "49e33ab1f7c9fa14a6a1dbfa2d9d5d19096fd005f7459f8946293437c79d331e"
+    },
+    {
+      "path": "sdk/ontology/objects/GiemonKaigoApplication.ts",
+      "sha256": "53382546536c532e33f5749cd16e5342b562b6fbd7c999f6ec9bb002e9441990"
+    },
+    {
+      "path": "sdk/ontology/objects/GiemonProductModel.ts",
+      "sha256": "6bc0f864abe8c5b6e2fbe0c20a8531058a5e1116b34bd011908dbeebea2c0344"
+    },
+    {
+      "path": "sdk/ontology/objects/HermesProfile.ts",
+      "sha256": "6575da2bb3cabd25d98336a0a16f40e805a0352d39b21c2a307553e7d782f0b4"
+    },
+    {
+      "path": "sdk/ontology/objects/SimulationBenchmark.ts",
+      "sha256": "83495d2e902c1a66d96247cf770fab89b5d528fba1debb86a3f0c65c5b6497e8"
+    },
+    {
+      "path": "sdk/ontology/objects/SplitContract.ts",
+      "sha256": "13a72bdb61dd51213a868c4a07648867e85bac23c08906b57a4fbc8d5dfe9c69"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
