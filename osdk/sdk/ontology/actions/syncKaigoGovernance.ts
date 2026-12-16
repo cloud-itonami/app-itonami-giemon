@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncKaigoGovernance {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adrReference: {
-      displayName: 'AdrReference';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     applicationName: {
       displayName: 'ApplicationName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    careScenarioCount: {
-      displayName: 'CareScenarioCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    careRecipientId: {
+      displayName: 'CareRecipientId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,29 +53,41 @@ export namespace syncKaigoGovernance {
       nullable: false;
       type: 'string';
     };
-    governanceDelegation: {
-      displayName: 'GovernanceDelegation';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    governorWrapper: {
-      displayName: 'GovernorWrapper';
+    governanceWrapperVersion: {
+      displayName: 'GovernanceWrapperVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isGovernanceDelegated: {
-      displayName: 'IsGovernanceDelegated';
+    isCareActive: {
+      displayName: 'IsCareActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    lastCareSession: {
+      displayName: 'LastCareSession';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +104,14 @@ export namespace syncKaigoGovernance {
   };
 
   /**
-   * Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library.
+   * Synchronize the Kaigo application's governor wrapper version and care session state, updating isCareActive and lastCareSession.
    */
   export interface Params {
-    readonly adrReference: ActionParam.PrimitiveType<'string'>;
-
     readonly applicationName: ActionParam.PrimitiveType<'string'>;
 
-    readonly careScenarioCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly careRecipientId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +121,17 @@ export namespace syncKaigoGovernance {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly governanceDelegation?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorWrapper: ActionParam.PrimitiveType<'string'>;
+    readonly governanceWrapperVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly isGovernanceDelegated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCareActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly lastCareSession?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace syncKaigoGovernance {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library.
+     * Synchronize the Kaigo application's governor wrapper version and care session state, updating isCareActive and lastCareSession.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncKaigoGovernance.Params,
@@ -140,31 +156,33 @@ export namespace syncKaigoGovernance {
 }
 
 /**
- * Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library.
+ * Synchronize the Kaigo application's governor wrapper version and care session state, updating isCareActive and lastCareSession.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adrReference
  * @param {ActionParam.PrimitiveType<"string">} applicationName
- * @param {ActionParam.PrimitiveType<"integer">} [careScenarioCount]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} careRecipientId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [governanceDelegation]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} governorWrapper
- * @param {ActionParam.PrimitiveType<"boolean">} [isGovernanceDelegated]
+ * @param {ActionParam.PrimitiveType<"string">} governanceWrapperVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCareActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCareSession]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncKaigoGovernance extends ActionDefinition<syncKaigoGovernance.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncKaigoGovernance';
-    description: 'Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library.';
-    displayName: 'Synchronize Kaigo Governance';
+    description: "Synchronize the Kaigo application's governor wrapper version and care session state, updating isCareActive and lastCareSession.";
+    displayName: 'Sync Kaigo Governance';
     modifiedEntities: {
       GiemonKaigoApplication: {
         created: true;

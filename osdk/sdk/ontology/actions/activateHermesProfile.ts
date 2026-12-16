@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateHermesProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    configPath: {
-      displayName: 'ConfigPath';
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -26,7 +32,7 @@ export namespace activateHermesProfile {
     cronJobCount: {
       displayName: 'CronJobCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     egressPermitted: {
@@ -59,20 +65,26 @@ export namespace activateHermesProfile {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     profileName: {
       displayName: 'ProfileName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    profileType: {
-      displayName: 'ProfileType';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    soulContent: {
-      displayName: 'SoulContent';
+    soulDirective: {
+      displayName: 'SoulDirective';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,14 +104,16 @@ export namespace activateHermesProfile {
   };
 
   /**
-   * Toggles the active state of a Hermes simulation profile and records the activation timestamp.
+   * Activate a Hermes profile by setting isActive to true and stamping activatedAt, enabling its cron job schedule.
    */
   export interface Params {
-    readonly configPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly cronJobCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly cronJobCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,11 +125,13 @@ export namespace activateHermesProfile {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly profileName: ActionParam.PrimitiveType<'string'>;
 
-    readonly profileType: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly soulContent: ActionParam.PrimitiveType<'string'>;
+    readonly soulDirective: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace activateHermesProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Toggles the active state of a Hermes simulation profile and records the activation timestamp.
+     * Activate a Hermes profile by setting isActive to true and stamping activatedAt, enabling its cron job schedule.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateHermesProfile.Params,
@@ -140,30 +156,32 @@ export namespace activateHermesProfile {
 }
 
 /**
- * Toggles the active state of a Hermes simulation profile and records the activation timestamp.
+ * Activate a Hermes profile by setting isActive to true and stamping activatedAt, enabling its cron job schedule.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [configPath]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [cronJobCount]
+ * @param {ActionParam.PrimitiveType<"integer">} cronJobCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} profileName
- * @param {ActionParam.PrimitiveType<"string">} profileType
- * @param {ActionParam.PrimitiveType<"string">} soulContent
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} soulDirective
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateHermesProfile extends ActionDefinition<activateHermesProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateHermesProfile';
-    description: 'Toggles the active state of a Hermes simulation profile and records the activation timestamp.';
+    description: 'Activate a Hermes profile by setting isActive to true and stamping activatedAt, enabling its cron job schedule.';
     displayName: 'Activate Hermes Profile';
     modifiedEntities: {
       HermesProfile: {

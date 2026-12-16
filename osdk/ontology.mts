@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-giemon under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objGiemonProductModel = defineObject({
   apiName: "GiemonProductModel",
   displayName: "Giemon Product Model",
   pluralDisplayName: "Giemon Product Models",
-  description: "A Giemon-branded robot product line entry such as Otete, Hitogata, or Caterpillar, with lifecycle and articulation metadata.",
+  description: "A Giemon robot product line entry (Otete, Hitogata, or Caterpillar) with its design stage, URDF fixture path, and articulation axis count.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    productName: str(),
-    productFamily: str(),
+    productCode: str(),
+    designStage: str(),
     articulationAxisCount: int(),
-    developmentStage: str(),
-    adrReference: str(),
-    urdfPath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    urdfFixturePath: str(),
+    isShipping: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +156,24 @@ export const objArticulationKinematics = defineObject({
   apiName: "ArticulationKinematics",
   displayName: "Articulation Kinematics Record",
   pluralDisplayName: "Articulation Kinematics Records",
-  description: "Forward kinematics and torque validation record for a Giemon robot's joint chain.",
+  description: "Forward kinematics and torque validation record for a specific joint configuration of a Giemon product model.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    jointCount: int(),
-    maxTorqueNm: dbl(),
-    reachMm: dbl(),
-    validationStatus: str(),
-    validationTimestamp: ts(),
-    isTorqueValidated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    jointAngles: str(),
+    endEffectorPosition: str(),
+    peakTorqueNm: dbl(),
+    isTorqueValid: bool(),
+    validatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,7 +183,7 @@ export const objSimulationBenchmark = defineObject({
   apiName: "SimulationBenchmark",
   displayName: "Simulation Benchmark",
   pluralDisplayName: "Simulation Benchmarks",
-  description: "A recorded simulation benchmark run producing evidence artifacts for robot performance evaluation.",
+  description: "A recorded simulation benchmark run with evidence artifacts, scoring metrics, and pass/fail determination.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,14 +191,17 @@ export const objSimulationBenchmark = defineObject({
     entityId: str(),
     benchmarkId: str(),
     evidencePath: str(),
-    hermesProfile: str(),
-    scoreValue: dbl(),
-    runTimestamp: ts(),
-    isPassing: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    compositeScore: dbl(),
+    passThreshold: dbl(),
+    isPassed: bool(),
+    executedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,24 +209,51 @@ export const objSimulationBenchmark = defineObject({
 
 export const objHermesProfile = defineObject({
   apiName: "HermesProfile",
-  displayName: "Hermes Simulation Profile",
-  pluralDisplayName: "Hermes Simulation Profiles",
-  description: "A Hermes profile configuration governing a specific simulation mode such as sim, sim-bench, sim-falsify, sim-maint, or sim-rank.",
+  displayName: "Hermes Profile",
+  pluralDisplayName: "Hermes Profiles",
+  description: "A Hermes agent profile configuration with its SOUL directive, cron job schedule, and activation state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     profileName: str(),
-    profileType: str(),
-    soulContent: str(),
-    configPath: str(),
+    soulDirective: str(),
     cronJobCount: int(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSplitContract = defineObject({
+  apiName: "SplitContract",
+  displayName: "Split Contract",
+  pluralDisplayName: "Split Contracts",
+  description: "A governance contract governing the split between Giemon-specific and cross-cutting robotics concerns, with egress posture and execution mode.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    contractId: str(),
+    governanceDigest: str(),
+    signedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,47 +263,24 @@ export const objGiemonKaigoApplication = defineObject({
   apiName: "GiemonKaigoApplication",
   displayName: "Giemon Kaigo Application",
   pluralDisplayName: "Giemon Kaigo Applications",
-  description: "The Giemon Kaigo in-home-care application layer that governs robot mission safety and care scenarios.",
+  description: "An in-home-care application instance that binds a Giemon product model to a Kaigo governance wrapper and its associated Hermes profiles.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     applicationName: str(),
-    adrReference: str(),
-    governorWrapper: str(),
-    governanceDelegation: str(),
-    careScenarioCount: int(),
-    isGovernanceDelegated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSplitContract = defineObject({
-  apiName: "SplitContract",
-  displayName: "Kami Provider Split Contract",
-  pluralDisplayName: "Kami Provider Split Contracts",
-  description: "A contract record defining how the Kami provider splits responsibilities across Giemon subsystems.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    contractName: str(),
-    providerName: str(),
-    contractEdnPath: str(),
-    splitRatio: dbl(),
-    isEnforced: bool(),
-    enforcedSince: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    careRecipientId: str(),
+    governanceWrapperVersion: str(),
+    isCareActive: bool(),
+    lastCareSession: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -253,109 +309,155 @@ export const linkProductHasKinematics = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBenchmarkRunsOnProfile = defineLink({
-  apiName: "benchmarkRunsOnProfile",
+export const linkKinematicsValidatedByBenchmark = defineLink({
+  apiName: "kinematicsValidatedByBenchmark",
   one: {
+    object: objArticulationKinematics,
+    metadata: {
+      apiName: "benchmarkRuns",
+      displayName: "benchmarkRuns",
+      pluralDisplayName: "benchmarkRuns",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objSimulationBenchmark,
     metadata: {
-      apiName: "benchmarks",
-      displayName: "benchmarks",
-      pluralDisplayName: "benchmarks",
+      apiName: "kinematicsRecord",
+      displayName: "kinematicsRecord",
+      pluralDisplayName: "kinematicsRecord",
       visibility: "NORMAL",
     },
   },
-  toMany: {
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBenchmarkExecutedByProfile = defineLink({
+  apiName: "benchmarkExecutedByProfile",
+  one: {
     object: objHermesProfile,
     metadata: {
-      apiName: "profile",
-      displayName: "profile",
-      pluralDisplayName: "profile",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkKaigoUsesProduct = defineLink({
-  apiName: "kaigoUsesProduct",
-  one: {
-    object: objGiemonKaigoApplication,
-    metadata: {
-      apiName: "usedProducts",
-      displayName: "usedProducts",
-      pluralDisplayName: "usedProducts",
+      apiName: "benchmarkResults",
+      displayName: "benchmarkResults",
+      pluralDisplayName: "benchmarkResults",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGiemonProductModel,
+    object: objSimulationBenchmark,
     metadata: {
-      apiName: "kaigoApplication",
-      displayName: "kaigoApplication",
-      pluralDisplayName: "kaigoApplication",
+      apiName: "executingProfile",
+      displayName: "executingProfile",
+      pluralDisplayName: "executingProfile",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProductGovernedByKaigo = defineLink({
-  apiName: "productGovernedByKaigo",
+export const linkProductGovernedByContract = defineLink({
+  apiName: "productGovernedByContract",
   one: {
     object: objGiemonProductModel,
     metadata: {
-      apiName: "governedProducts",
-      displayName: "governedProducts",
-      pluralDisplayName: "governedProducts",
+      apiName: "governanceContracts",
+      displayName: "governanceContracts",
+      pluralDisplayName: "governanceContracts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGiemonKaigoApplication,
-    metadata: {
-      apiName: "governingApplication",
-      displayName: "governingApplication",
-      pluralDisplayName: "governingApplication",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkContractCoversProduct = defineLink({
-  apiName: "contractCoversProduct",
-  one: {
     object: objSplitContract,
     metadata: {
-      apiName: "coveredProducts",
-      displayName: "coveredProducts",
-      pluralDisplayName: "coveredProducts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGiemonProductModel,
-    metadata: {
-      apiName: "contract",
-      displayName: "contract",
-      pluralDisplayName: "contract",
+      apiName: "governedProduct",
+      displayName: "governedProduct",
+      pluralDisplayName: "governedProduct",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionValidateArticulationTorque = defineCreateObjectAction({
-  objectType: objArticulationKinematics,
-  apiName: "validate-articulation-torque",
-  displayName: "Validate Articulation Torque",
-  description: "Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp.",
+export const linkApplicationUsesProduct = defineLink({
+  apiName: "applicationUsesProduct",
+  one: {
+    object: objGiemonKaigoApplication,
+    metadata: {
+      apiName: "deployedProducts",
+      displayName: "deployedProducts",
+      pluralDisplayName: "deployedProducts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGiemonProductModel,
+    metadata: {
+      apiName: "applicationInstance",
+      displayName: "applicationInstance",
+      pluralDisplayName: "applicationInstance",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "giemonKaigoOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "giemonKaigoOntologyGovernedRecords",
+      displayName: "giemonKaigoOntologyGovernedRecords",
+      pluralDisplayName: "giemonKaigoOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGiemonProductModel,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "giemonKaigoOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "giemonKaigoOntologyDomainItems",
+      displayName: "giemonKaigoOntologyDomainItems",
+      pluralDisplayName: "giemonKaigoOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGiemonProductModel,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionPromoteProductStage = defineCreateObjectAction({
+  objectType: objGiemonProductModel,
+  apiName: "promote-product-stage",
+  displayName: "Promote Product Stage",
+  description: "Advance a Giemon product model from in-design to prototype or from prototype to shipping, updating the designStage and isShipping properties.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    jointCount: reqInt(),
-    maxTorqueNm: reqDbl(),
-    reachMm: reqDbl(),
+    productCode: reqStr(),
+    designStage: reqStr(),
+    articulationAxisCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,17 +466,17 @@ export const actionValidateArticulationTorque = defineCreateObjectAction({
   },
 });
 
-export const actionPromoteProductStage = defineCreateObjectAction({
-  objectType: objGiemonProductModel,
-  apiName: "promote-product-stage",
-  displayName: "Promote Product Development Stage",
-  description: "Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping.",
+export const actionValidateArticulationTorque = defineCreateObjectAction({
+  objectType: objArticulationKinematics,
+  apiName: "validate-articulation-torque",
+  displayName: "Validate Articulation Torque",
+  description: "Run forward kinematics and torque validation on a kinematics record, computing peakTorqueNm, setting isTorqueValid, and stamping validatedAt.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    productName: reqStr(),
-    productFamily: reqStr(),
-    articulationAxisCount: reqInt(),
+    jointAngles: reqStr(),
+    endEffectorPosition: reqStr(),
+    peakTorqueNm: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,13 +489,13 @@ export const actionRecordBenchmarkEvidence = defineCreateObjectAction({
   objectType: objSimulationBenchmark,
   apiName: "record-benchmark-evidence",
   displayName: "Record Benchmark Evidence",
-  description: "Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run.",
+  description: "Attach evidence artifacts to a benchmark run, compute the compositeScore, and determine isPassed against the passThreshold.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     benchmarkId: reqStr(),
     evidencePath: reqStr(),
-    hermesProfile: reqStr(),
+    compositeScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,32 +508,13 @@ export const actionActivateHermesProfile = defineCreateObjectAction({
   objectType: objHermesProfile,
   apiName: "activate-hermes-profile",
   displayName: "Activate Hermes Profile",
-  description: "Toggles the active state of a Hermes simulation profile and records the activation timestamp.",
+  description: "Activate a Hermes profile by setting isActive to true and stamping activatedAt, enabling its cron job schedule.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     profileName: reqStr(),
-    profileType: reqStr(),
-    soulContent: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSyncKaigoGovernance = defineCreateObjectAction({
-  objectType: objGiemonKaigoApplication,
-  apiName: "sync-kaigo-governance",
-  displayName: "Synchronize Kaigo Governance",
-  description: "Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    applicationName: reqStr(),
-    adrReference: reqStr(),
-    governorWrapper: reqStr(),
+    soulDirective: reqStr(),
+    cronJobCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -444,13 +527,32 @@ export const actionEnforceSplitContract = defineCreateObjectAction({
   objectType: objSplitContract,
   apiName: "enforce-split-contract",
   displayName: "Enforce Split Contract",
-  description: "Activates or deactivates enforcement of a Kami provider split contract and records the enforcement timestamp.",
+  description: "Re-evaluate the split contract governance state, updating executionMode, egressPermitted, and the governanceDigest to reflect current policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    contractName: reqStr(),
-    providerName: reqStr(),
-    contractEdnPath: reqStr(),
+    contractId: reqStr(),
+    governanceDigest: reqStr(),
+    signedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncKaigoGovernance = defineCreateObjectAction({
+  objectType: objGiemonKaigoApplication,
+  apiName: "sync-kaigo-governance",
+  displayName: "Sync Kaigo Governance",
+  description: "Synchronize the Kaigo application's governor wrapper version and care session state, updating isCareActive and lastCareSession.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    applicationName: reqStr(),
+    careRecipientId: reqStr(),
+    governanceWrapperVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

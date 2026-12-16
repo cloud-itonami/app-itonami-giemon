@@ -17,32 +17,27 @@ import type {
 
 export namespace GiemonKaigoApplication {
   export type PropertyKeys =
-    | 'adrReference'
     | 'applicationName'
-    | 'careScenarioCount'
+    | 'canonicalTargetId'
+    | 'careRecipientId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'governanceDelegation'
     | 'governanceStatus'
-    | 'governorWrapper'
-    | 'isGovernanceDelegated'
+    | 'governanceWrapperVersion'
+    | 'isCareActive'
+    | 'lastCareSession'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingApplication: $SingleLinkAccessor<GiemonProductModel>;
-    readonly usedProducts: GiemonProductModel.ObjectSet;
+    readonly deployedProducts: GiemonProductModel.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AdrReference'
-     */
-    readonly adrReference: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,9 +47,15 @@ export namespace GiemonKaigoApplication {
     /**
      *   property status: active
      *
-     *   display name: 'CareScenarioCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly careScenarioCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CareRecipientId'
+     */
+    readonly careRecipientId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,27 +83,39 @@ export namespace GiemonKaigoApplication {
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceDelegation'
-     */
-    readonly governanceDelegation: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GovernorWrapper'
+     *   display name: 'GovernanceWrapperVersion'
      */
-    readonly governorWrapper: $PropType['string'] | undefined;
+    readonly governanceWrapperVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsGovernanceDelegated'
+     *   display name: 'IsCareActive'
      */
-    readonly isGovernanceDelegated: $PropType['boolean'] | undefined;
+    readonly isCareActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastCareSession'
+     */
+    readonly lastCareSession: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,7 +158,7 @@ export interface GiemonKaigoApplication extends $ObjectTypeDefinition {
     strictProps: GiemonKaigoApplication.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GiemonKaigoApplication';
-    description: 'The Giemon Kaigo in-home-care application layer that governs robot mission safety and care scenarios.';
+    description: 'An in-home-care application instance that binds a Giemon product model to a Kaigo governance wrapper and its associated Hermes profiles.';
     displayName: 'Giemon Kaigo Application';
     icon: {
       type: 'blueprint';
@@ -154,25 +167,18 @@ export interface GiemonKaigoApplication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingApplication: $ObjectMetadata.Link<GiemonProductModel, false>;
-      usedProducts: $ObjectMetadata.Link<GiemonProductModel, true>;
+      deployedProducts: $ObjectMetadata.Link<GiemonProductModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AdrReference'
-       */
-      adrReference: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +188,15 @@ export interface GiemonKaigoApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CareScenarioCount'
+       *   display name: 'CanonicalTargetId'
        */
-      careScenarioCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CareRecipientId'
+       */
+      careRecipientId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,27 +224,39 @@ export interface GiemonKaigoApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceDelegation'
-       */
-      governanceDelegation: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GovernorWrapper'
+       *   display name: 'GovernanceWrapperVersion'
        */
-      governorWrapper: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceWrapperVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsGovernanceDelegated'
+       *   display name: 'IsCareActive'
        */
-      isGovernanceDelegated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCareActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastCareSession'
+       */
+      lastCareSession: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

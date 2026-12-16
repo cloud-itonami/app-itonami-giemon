@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteProductStage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adrReference: {
-      displayName: 'AdrReference';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     articulationAxisCount: {
       displayName: 'ArticulationAxisCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,10 +29,10 @@ export namespace promoteProductStage {
       nullable: false;
       type: 'timestamp';
     };
-    developmentStage: {
-      displayName: 'DevelopmentStage';
+    designStage: {
+      displayName: 'DesignStage';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -59,16 +59,34 @@ export namespace promoteProductStage {
       nullable: false;
       type: 'string';
     };
-    productFamily: {
-      displayName: 'ProductFamily';
+    isShipping: {
+      displayName: 'IsShipping';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastUpdated: {
+      displayName: 'LastUpdated';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    productCode: {
+      displayName: 'ProductCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    productName: {
-      displayName: 'ProductName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,8 +95,8 @@ export namespace promoteProductStage {
       nullable: true;
       type: 'timestamp';
     };
-    urdfPath: {
-      displayName: 'UrdfPath';
+    urdfFixturePath: {
+      displayName: 'UrdfFixturePath';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,16 +110,16 @@ export namespace promoteProductStage {
   };
 
   /**
-   * Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping.
+   * Advance a Giemon product model from in-design to prototype or from prototype to shipping, updating the designStage and isShipping properties.
    */
   export interface Params {
-    readonly adrReference?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly articulationAxisCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly developmentStage?: ActionParam.PrimitiveType<'string'> | null;
+    readonly designStage: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,13 +129,19 @@ export namespace promoteProductStage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly productFamily: ActionParam.PrimitiveType<'string'>;
+    readonly isShipping?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly productName: ActionParam.PrimitiveType<'string'>;
+    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly productCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly urdfPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly urdfFixturePath?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -125,7 +149,7 @@ export namespace promoteProductStage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping.
+     * Advance a Giemon product model from in-design to prototype or from prototype to shipping, updating the designStage and isShipping properties.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteProductStage.Params,
@@ -140,31 +164,34 @@ export namespace promoteProductStage {
 }
 
 /**
- * Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping.
+ * Advance a Giemon product model from in-design to prototype or from prototype to shipping, updating the designStage and isShipping properties.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [adrReference]
  * @param {ActionParam.PrimitiveType<"integer">} articulationAxisCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [developmentStage]
+ * @param {ActionParam.PrimitiveType<"string">} designStage
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} productFamily
- * @param {ActionParam.PrimitiveType<"string">} productName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isShipping]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} productCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} [urdfPath]
+ * @param {ActionParam.PrimitiveType<"string">} [urdfFixturePath]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteProductStage extends ActionDefinition<promoteProductStage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteProductStage';
-    description: 'Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping.';
-    displayName: 'Promote Product Development Stage';
+    description: 'Advance a Giemon product model from in-design to prototype or from prototype to shipping, updating the designStage and isShipping properties.';
+    displayName: 'Promote Product Stage';
     modifiedEntities: {
       GiemonProductModel: {
         created: true;

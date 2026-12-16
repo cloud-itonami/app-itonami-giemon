@@ -15,7 +15,9 @@ export {
   ArticulationKinematics,
   GiemonKaigoApplication,
   GiemonProductModel,
+  RepositoryAnchor,
   HermesProfile,
+  SekaiShushuDomain,
   SimulationBenchmark,
   SplitContract,
 } from './ontology/objects.js';

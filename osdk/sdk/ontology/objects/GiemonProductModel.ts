@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ArticulationKinematics } from './ArticulationKinematics.js';
-import type { GiemonKaigoApplication } from './GiemonKaigoApplication.js';
 import type { SplitContract } from './SplitContract.js';
+import type { GiemonKaigoApplication } from './GiemonKaigoApplication.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,34 +21,32 @@ import type {
 
 export namespace GiemonProductModel {
   export type PropertyKeys =
-    | 'adrReference'
     | 'articulationAxisCount'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'developmentStage'
+    | 'designStage'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'productFamily'
-    | 'productName'
+    | 'isShipping'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'productCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'urdfPath'
+    | 'urdfFixturePath'
     | 'validationDigest';
 
   export interface Links {
-    readonly contract: $SingleLinkAccessor<SplitContract>;
-    readonly governedProducts: GiemonKaigoApplication.ObjectSet;
-    readonly kaigoApplication: $SingleLinkAccessor<GiemonKaigoApplication>;
+    readonly applicationInstance: $SingleLinkAccessor<GiemonKaigoApplication>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governanceContracts: SplitContract.ObjectSet;
     readonly kinematicsRecords: ArticulationKinematics.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AdrReference'
-     */
-    readonly adrReference: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +56,21 @@ export namespace GiemonProductModel {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DevelopmentStage'
+     *   display name: 'DesignStage'
      */
-    readonly developmentStage: $PropType['string'] | undefined;
+    readonly designStage: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,15 +98,33 @@ export namespace GiemonProductModel {
     /**
      *   property status: active
      *
-     *   display name: 'ProductFamily'
+     *   display name: 'IsShipping'
      */
-    readonly productFamily: $PropType['string'] | undefined;
+    readonly isShipping: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProductName'
+     *   display name: 'LastUpdated'
      */
-    readonly productName: $PropType['string'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProductCode'
+     */
+    readonly productCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,9 +134,9 @@ export namespace GiemonProductModel {
     /**
      *   property status: active
      *
-     *   display name: 'UrdfPath'
+     *   display name: 'UrdfFixturePath'
      */
-    readonly urdfPath: $PropType['string'] | undefined;
+    readonly urdfFixturePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -149,7 +173,7 @@ export interface GiemonProductModel extends $ObjectTypeDefinition {
     strictProps: GiemonProductModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GiemonProductModel';
-    description: 'A Giemon-branded robot product line entry such as Otete, Hitogata, or Caterpillar, with lifecycle and articulation metadata.';
+    description: 'A Giemon robot product line entry (Otete, Hitogata, or Caterpillar) with its design stage, URDF fixture path, and articulation axis count.';
     displayName: 'Giemon Product Model';
     icon: {
       type: 'blueprint';
@@ -158,27 +182,22 @@ export interface GiemonProductModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      contract: $ObjectMetadata.Link<SplitContract, false>;
-      governedProducts: $ObjectMetadata.Link<GiemonKaigoApplication, true>;
-      kaigoApplication: $ObjectMetadata.Link<GiemonKaigoApplication, false>;
+      applicationInstance: $ObjectMetadata.Link<GiemonKaigoApplication, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governanceContracts: $ObjectMetadata.Link<SplitContract, true>;
       kinematicsRecords: $ObjectMetadata.Link<ArticulationKinematics, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AdrReference'
-       */
-      adrReference: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,15 +207,21 @@ export interface GiemonProductModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DevelopmentStage'
+       *   display name: 'DesignStage'
        */
-      developmentStage: $PropertyDef<'string', 'nullable', 'single'>;
+      designStage: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,15 +249,33 @@ export interface GiemonProductModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProductFamily'
+       *   display name: 'IsShipping'
        */
-      productFamily: $PropertyDef<'string', 'nullable', 'single'>;
+      isShipping: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProductName'
+       *   display name: 'LastUpdated'
        */
-      productName: $PropertyDef<'string', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProductCode'
+       */
+      productCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -242,9 +285,9 @@ export interface GiemonProductModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UrdfPath'
+       *   display name: 'UrdfFixturePath'
        */
-      urdfPath: $PropertyDef<'string', 'nullable', 'single'>;
+      urdfFixturePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,7 +17,8 @@ import type {
 
 export namespace HermesProfile {
   export type PropertyKeys =
-    | 'configPath'
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'cronJobCount'
     | 'egressPermitted'
@@ -25,23 +26,30 @@ export namespace HermesProfile {
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
     | 'profileName'
-    | 'profileType'
-    | 'soulContent'
+    | 'repositoryAnchorId'
+    | 'soulDirective'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly profile: $SingleLinkAccessor<SimulationBenchmark>;
+    readonly benchmarkResults: SimulationBenchmark.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfigPath'
+     *   display name: 'ActivatedAt'
      */
-    readonly configPath: $PropType['string'] | undefined;
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +95,27 @@ export namespace HermesProfile {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProfileName'
      */
     readonly profileName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProfileType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly profileType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SoulContent'
+     *   display name: 'SoulDirective'
      */
-    readonly soulContent: $PropType['string'] | undefined;
+    readonly soulDirective: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +158,8 @@ export interface HermesProfile extends $ObjectTypeDefinition {
     strictProps: HermesProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HermesProfile';
-    description: 'A Hermes profile configuration governing a specific simulation mode such as sim, sim-bench, sim-falsify, sim-maint, or sim-rank.';
-    displayName: 'Hermes Simulation Profile';
+    description: 'A Hermes agent profile configuration with its SOUL directive, cron job schedule, and activation state.';
+    displayName: 'Hermes Profile';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,13 +167,13 @@ export interface HermesProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      profile: $ObjectMetadata.Link<SimulationBenchmark, false>;
+      benchmarkResults: $ObjectMetadata.Link<SimulationBenchmark, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +182,15 @@ export interface HermesProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfigPath'
+       *   display name: 'ActivatedAt'
        */
-      configPath: $PropertyDef<'string', 'nullable', 'single'>;
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +236,27 @@ export interface HermesProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProfileName'
        */
       profileName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProfileType'
+       *   display name: 'RepositoryAnchorId'
        */
-      profileType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SoulContent'
+       *   display name: 'SoulDirective'
        */
-      soulContent: $PropertyDef<'string', 'nullable', 'single'>;
+      soulDirective: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

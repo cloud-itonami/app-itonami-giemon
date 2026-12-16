@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-hermes-profile": {
       "apiName": "activate-hermes-profile",
-      "description": "Toggles the active state of a Hermes simulation profile and records the activation timestamp.",
+      "description": "Activate a Hermes profile by setting isActive to true and stamping activatedAt, enabling its cron job schedule.",
       "displayName": "Activate Hermes Profile",
       "operations": [
         {
@@ -11,12 +11,21 @@
         }
       ],
       "parameters": {
-        "configPath": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConfigPath",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -35,7 +44,7 @@
           },
           "description": "",
           "displayName": "CronJobCount",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -127,6 +136,15 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "profileName": {
           "dataType": {
             "type": "string"
@@ -136,21 +154,21 @@
           "required": true,
           "typeClasses": []
         },
-        "profileType": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProfileType",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "soulContent": {
+        "soulDirective": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SoulContent",
+          "displayName": "SoulDirective",
           "required": true,
           "typeClasses": []
         },
@@ -178,7 +196,7 @@
     },
     "enforce-split-contract": {
       "apiName": "enforce-split-contract",
-      "description": "Activates or deactivates enforcement of a Kami provider split contract and records the enforcement timestamp.",
+      "description": "Re-evaluate the split contract governance state, updating executionMode, egressPermitted, and the governanceDigest to reflect current policy.",
       "displayName": "Enforce Split Contract",
       "operations": [
         {
@@ -187,21 +205,21 @@
         }
       ],
       "parameters": {
-        "contractEdnPath": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContractEdnPath",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "contractName": {
+        "contractId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContractName",
+          "displayName": "ContractId",
           "required": true,
           "typeClasses": []
         },
@@ -221,15 +239,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "enforcedSince": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EnforcedSince",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -268,6 +277,15 @@
             }
           }
         },
+        "governanceDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceDigest",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -303,31 +321,31 @@
             }
           }
         },
-        "isEnforced": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsEnforced",
-          "required": false,
-          "typeClasses": []
-        },
-        "providerName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProviderName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "splitRatio": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SplitRatio",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "signedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SignedAt",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -354,8 +372,8 @@
     },
     "promote-product-stage": {
       "apiName": "promote-product-stage",
-      "description": "Advances the development stage of a Giemon product model from in-design to prototype or from prototype to shipping.",
-      "displayName": "Promote Product Development Stage",
+      "description": "Advance a Giemon product model from in-design to prototype or from prototype to shipping, updating the designStage and isShipping properties.",
+      "displayName": "Promote Product Stage",
       "operations": [
         {
           "objectTypeApiName": "GiemonProductModel",
@@ -363,15 +381,6 @@
         }
       ],
       "parameters": {
-        "adrReference": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AdrReference",
-          "required": false,
-          "typeClasses": []
-        },
         "articulationAxisCount": {
           "dataType": {
             "type": "integer"
@@ -379,6 +388,15 @@
           "description": "",
           "displayName": "ArticulationAxisCount",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -390,13 +408,13 @@
           "required": true,
           "typeClasses": []
         },
-        "developmentStage": {
+        "designStage": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DevelopmentStage",
-          "required": false,
+          "displayName": "DesignStage",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -479,22 +497,49 @@
             }
           }
         },
-        "productFamily": {
+        "isShipping": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsShipping",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastUpdated": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastUpdated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProductFamily",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "productCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProductCode",
           "required": true,
           "typeClasses": []
         },
-        "productName": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProductName",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -506,12 +551,12 @@
           "required": false,
           "typeClasses": []
         },
-        "urdfPath": {
+        "urdfFixturePath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "UrdfPath",
+          "displayName": "UrdfFixturePath",
           "required": false,
           "typeClasses": []
         },
@@ -530,7 +575,7 @@
     },
     "record-benchmark-evidence": {
       "apiName": "record-benchmark-evidence",
-      "description": "Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run.",
+      "description": "Attach evidence artifacts to a benchmark run, compute the compositeScore, and determine isPassed against the passThreshold.",
       "displayName": "Record Benchmark Evidence",
       "operations": [
         {
@@ -545,6 +590,24 @@
           },
           "description": "",
           "displayName": "BenchmarkId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "compositeScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CompositeScore",
           "required": true,
           "typeClasses": []
         },
@@ -584,6 +647,15 @@
           "required": true,
           "typeClasses": []
         },
+        "executedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExecutedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -646,39 +718,39 @@
             }
           }
         },
-        "hermesProfile": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "HermesProfile",
-          "required": true,
-          "typeClasses": []
-        },
-        "isPassing": {
+        "isPassed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPassing",
+          "displayName": "IsPassed",
           "required": false,
           "typeClasses": []
         },
-        "runTimestamp": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RunTimestamp",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "scoreValue": {
+        "passThreshold": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ScoreValue",
+          "displayName": "PassThreshold",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -706,8 +778,8 @@
     },
     "sync-kaigo-governance": {
       "apiName": "sync-kaigo-governance",
-      "description": "Triggers a synchronization of the Giemon Kaigo governor wrapper with the shared kotoba-lang/robotics governance library.",
-      "displayName": "Synchronize Kaigo Governance",
+      "description": "Synchronize the Kaigo application's governor wrapper version and care session state, updating isCareActive and lastCareSession.",
+      "displayName": "Sync Kaigo Governance",
       "operations": [
         {
           "objectTypeApiName": "GiemonKaigoApplication",
@@ -715,15 +787,6 @@
         }
       ],
       "parameters": {
-        "adrReference": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AdrReference",
-          "required": true,
-          "typeClasses": []
-        },
         "applicationName": {
           "dataType": {
             "type": "string"
@@ -733,13 +796,22 @@
           "required": true,
           "typeClasses": []
         },
-        "careScenarioCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CareScenarioCount",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "careRecipientId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CareRecipientId",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -796,15 +868,6 @@
             }
           }
         },
-        "governanceDelegation": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceDelegation",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -840,21 +903,48 @@
             }
           }
         },
-        "governorWrapper": {
+        "governanceWrapperVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernorWrapper",
+          "displayName": "GovernanceWrapperVersion",
           "required": true,
           "typeClasses": []
         },
-        "isGovernanceDelegated": {
+        "isCareActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsGovernanceDelegated",
+          "displayName": "IsCareActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastCareSession": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastCareSession",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -882,7 +972,7 @@
     },
     "validate-articulation-torque": {
       "apiName": "validate-articulation-torque",
-      "description": "Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp.",
+      "description": "Run forward kinematics and torque validation on a kinematics record, computing peakTorqueNm, setting isTorqueValid, and stamping validatedAt.",
       "displayName": "Validate Articulation Torque",
       "operations": [
         {
@@ -891,6 +981,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -906,6 +1005,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "endEffectorPosition": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EndEffectorPosition",
           "required": true,
           "typeClasses": []
         },
@@ -980,40 +1088,49 @@
             }
           }
         },
-        "isTorqueValidated": {
+        "isTorqueValid": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsTorqueValidated",
+          "displayName": "IsTorqueValid",
           "required": false,
           "typeClasses": []
         },
-        "jointCount": {
+        "jointAngles": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "JointCount",
+          "displayName": "JointAngles",
           "required": true,
           "typeClasses": []
         },
-        "maxTorqueNm": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "peakTorqueNm": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "MaxTorqueNm",
+          "displayName": "PeakTorqueNm",
           "required": true,
           "typeClasses": []
         },
-        "reachMm": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReachMm",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1025,6 +1142,15 @@
           "required": false,
           "typeClasses": []
         },
+        "validatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidatedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "validationDigest": {
           "dataType": {
             "type": "string"
@@ -1032,24 +1158,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "validationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ValidationTimestamp",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -1059,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-giemon under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ArticulationKinematics": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1185,13 +1285,21 @@
           "linkTypeRid": "ri.GiemonProductModel.product-has-kinematics.ArticulationKinematics",
           "objectTypeApiName": "GiemonProductModel",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "benchmarkRuns",
+          "cardinality": "MANY",
+          "displayName": "benchmarkRuns",
+          "linkTypeRid": "ri.ArticulationKinematics.kinematics-validated-by-benchmark.SimulationBenchmark",
+          "objectTypeApiName": "SimulationBenchmark",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "ArticulationKinematics",
         "datasources": [],
-        "description": "Forward kinematics and torque validation record for a Giemon robot's joint chain.",
+        "description": "Forward kinematics and torque validation record for a specific joint configuration of a Giemon product model.",
         "displayName": "Articulation Kinematics Record",
         "icon": {
           "color": "#2D72D2",
@@ -1201,6 +1309,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArticulationKinematics.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1219,6 +1339,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ArticulationKinematics.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "endEffectorPosition": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EndEffectorPosition",
+            "rid": "ri.ArticulationKinematics.endEffectorPosition",
             "status": {
               "type": "active"
             },
@@ -1261,48 +1393,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isTorqueValidated": {
+          "isTorqueValid": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsTorqueValidated",
-            "rid": "ri.ArticulationKinematics.isTorqueValidated",
+            "displayName": "IsTorqueValid",
+            "rid": "ri.ArticulationKinematics.isTorqueValid",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jointCount": {
+          "jointAngles": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "JointCount",
-            "rid": "ri.ArticulationKinematics.jointCount",
+            "displayName": "JointAngles",
+            "rid": "ri.ArticulationKinematics.jointAngles",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxTorqueNm": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArticulationKinematics.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "peakTorqueNm": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "MaxTorqueNm",
-            "rid": "ri.ArticulationKinematics.maxTorqueNm",
+            "displayName": "PeakTorqueNm",
+            "rid": "ri.ArticulationKinematics.peakTorqueNm",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reachMm": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ReachMm",
-            "rid": "ri.ArticulationKinematics.reachMm",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArticulationKinematics.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1321,36 +1465,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "validatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ValidatedAt",
+            "rid": "ri.ArticulationKinematics.validatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "validationDigest": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ValidationDigest",
             "rid": "ri.ArticulationKinematics.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationStatus",
-            "rid": "ri.ArticulationKinematics.validationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ValidationTimestamp",
-            "rid": "ri.ArticulationKinematics.validationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1367,7 +1499,7 @@
     "GiemonKaigoApplication": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1376,19 +1508,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "usedProducts",
+          "apiName": "deployedProducts",
           "cardinality": "MANY",
-          "displayName": "usedProducts",
-          "linkTypeRid": "ri.GiemonKaigoApplication.kaigo-uses-product.GiemonProductModel",
-          "objectTypeApiName": "GiemonProductModel",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingApplication",
-          "cardinality": "ONE",
-          "displayName": "governingApplication",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GiemonProductModel.product-governed-by-kaigo.GiemonKaigoApplication",
+          "displayName": "deployedProducts",
+          "linkTypeRid": "ri.GiemonKaigoApplication.application-uses-product.GiemonProductModel",
           "objectTypeApiName": "GiemonProductModel",
           "status": "ACTIVE"
         }
@@ -1397,7 +1520,7 @@
         "aliases": [],
         "apiName": "GiemonKaigoApplication",
         "datasources": [],
-        "description": "The Giemon Kaigo in-home-care application layer that governs robot mission safety and care scenarios.",
+        "description": "An in-home-care application instance that binds a Giemon product model to a Kaigo governance wrapper and its associated Hermes profiles.",
         "displayName": "Giemon Kaigo Application",
         "icon": {
           "color": "#2D72D2",
@@ -1407,18 +1530,6 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "adrReference": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AdrReference",
-            "rid": "ri.GiemonKaigoApplication.adrReference",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "applicationName": {
             "dataType": {
               "type": "string"
@@ -1431,12 +1542,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "careScenarioCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CareScenarioCount",
-            "rid": "ri.GiemonKaigoApplication.careScenarioCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GiemonKaigoApplication.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "careRecipientId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CareRecipientId",
+            "rid": "ri.GiemonKaigoApplication.careRecipientId",
             "status": {
               "type": "active"
             },
@@ -1491,18 +1614,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceDelegation": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceDelegation",
-            "rid": "ri.GiemonKaigoApplication.governanceDelegation",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1515,24 +1626,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governorWrapper": {
+          "governanceWrapperVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernorWrapper",
-            "rid": "ri.GiemonKaigoApplication.governorWrapper",
+            "displayName": "GovernanceWrapperVersion",
+            "rid": "ri.GiemonKaigoApplication.governanceWrapperVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isGovernanceDelegated": {
+          "isCareActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsGovernanceDelegated",
-            "rid": "ri.GiemonKaigoApplication.isGovernanceDelegated",
+            "displayName": "IsCareActive",
+            "rid": "ri.GiemonKaigoApplication.isCareActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastCareSession": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastCareSession",
+            "rid": "ri.GiemonKaigoApplication.lastCareSession",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GiemonKaigoApplication.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GiemonKaigoApplication.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1573,7 +1720,7 @@
     "GiemonProductModel": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1590,29 +1737,38 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "kaigoApplication",
-          "cardinality": "ONE",
-          "displayName": "kaigoApplication",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GiemonKaigoApplication.kaigo-uses-product.GiemonProductModel",
-          "objectTypeApiName": "GiemonKaigoApplication",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governedProducts",
+          "apiName": "governanceContracts",
           "cardinality": "MANY",
-          "displayName": "governedProducts",
-          "linkTypeRid": "ri.GiemonProductModel.product-governed-by-kaigo.GiemonKaigoApplication",
+          "displayName": "governanceContracts",
+          "linkTypeRid": "ri.GiemonProductModel.product-governed-by-contract.SplitContract",
+          "objectTypeApiName": "SplitContract",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "applicationInstance",
+          "cardinality": "ONE",
+          "displayName": "applicationInstance",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GiemonKaigoApplication.application-uses-product.GiemonProductModel",
           "objectTypeApiName": "GiemonKaigoApplication",
           "status": "ACTIVE"
         },
         {
-          "apiName": "contract",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "contract",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SplitContract.contract-covers-product.GiemonProductModel",
-          "objectTypeApiName": "SplitContract",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.giemon-kaigo-ontology-to-repository-anchor.GiemonProductModel",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.giemon-kaigo-ontology-to-canonical-parent.GiemonProductModel",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1620,7 +1776,7 @@
         "aliases": [],
         "apiName": "GiemonProductModel",
         "datasources": [],
-        "description": "A Giemon-branded robot product line entry such as Otete, Hitogata, or Caterpillar, with lifecycle and articulation metadata.",
+        "description": "A Giemon robot product line entry (Otete, Hitogata, or Caterpillar) with its design stage, URDF fixture path, and articulation axis count.",
         "displayName": "Giemon Product Model",
         "icon": {
           "color": "#2D72D2",
@@ -1630,24 +1786,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "adrReference": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AdrReference",
-            "rid": "ri.GiemonProductModel.adrReference",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "articulationAxisCount": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "ArticulationAxisCount",
             "rid": "ri.GiemonProductModel.articulationAxisCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GiemonProductModel.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1666,12 +1822,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "developmentStage": {
+          "designStage": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DevelopmentStage",
-            "rid": "ri.GiemonProductModel.developmentStage",
+            "displayName": "DesignStage",
+            "rid": "ri.GiemonProductModel.designStage",
             "status": {
               "type": "active"
             },
@@ -1726,24 +1882,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "productFamily": {
+          "isShipping": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ProductFamily",
-            "rid": "ri.GiemonProductModel.productFamily",
+            "displayName": "IsShipping",
+            "rid": "ri.GiemonProductModel.isShipping",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "productName": {
+          "lastUpdated": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastUpdated",
+            "rid": "ri.GiemonProductModel.lastUpdated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProductName",
-            "rid": "ri.GiemonProductModel.productName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GiemonProductModel.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "productCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProductCode",
+            "rid": "ri.GiemonProductModel.productCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GiemonProductModel.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1762,12 +1954,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "urdfPath": {
+          "urdfFixturePath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "UrdfPath",
-            "rid": "ri.GiemonProductModel.urdfPath",
+            "displayName": "UrdfFixturePath",
+            "rid": "ri.GiemonProductModel.urdfFixturePath",
             "status": {
               "type": "active"
             },
@@ -1796,7 +1988,7 @@
     "HermesProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1805,11 +1997,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "profile",
-          "cardinality": "ONE",
-          "displayName": "profile",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SimulationBenchmark.benchmark-runs-on-profile.HermesProfile",
+          "apiName": "benchmarkResults",
+          "cardinality": "MANY",
+          "displayName": "benchmarkResults",
+          "linkTypeRid": "ri.HermesProfile.benchmark-executed-by-profile.SimulationBenchmark",
           "objectTypeApiName": "SimulationBenchmark",
           "status": "ACTIVE"
         }
@@ -1818,8 +2009,8 @@
         "aliases": [],
         "apiName": "HermesProfile",
         "datasources": [],
-        "description": "A Hermes profile configuration governing a specific simulation mode such as sim, sim-bench, sim-falsify, sim-maint, or sim-rank.",
-        "displayName": "Hermes Simulation Profile",
+        "description": "A Hermes agent profile configuration with its SOUL directive, cron job schedule, and activation state.",
+        "displayName": "Hermes Profile",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1828,12 +2019,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "configPath": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.HermesProfile.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConfigPath",
-            "rid": "ri.HermesProfile.configPath",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HermesProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1924,6 +2127,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HermesProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "profileName": {
             "dataType": {
               "type": "string"
@@ -1936,24 +2151,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "profileType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProfileType",
-            "rid": "ri.HermesProfile.profileType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HermesProfile.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "soulContent": {
+          "soulDirective": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SoulContent",
-            "rid": "ri.HermesProfile.soulContent",
+            "displayName": "SoulDirective",
+            "rid": "ri.HermesProfile.soulDirective",
             "status": {
               "type": "active"
             },
@@ -1994,7 +2209,7 @@
     "SimulationBenchmark": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2003,10 +2218,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "benchmarks",
-          "cardinality": "MANY",
-          "displayName": "benchmarks",
-          "linkTypeRid": "ri.SimulationBenchmark.benchmark-runs-on-profile.HermesProfile",
+          "apiName": "kinematicsRecord",
+          "cardinality": "ONE",
+          "displayName": "kinematicsRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ArticulationKinematics.kinematics-validated-by-benchmark.SimulationBenchmark",
+          "objectTypeApiName": "ArticulationKinematics",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "executingProfile",
+          "cardinality": "ONE",
+          "displayName": "executingProfile",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.HermesProfile.benchmark-executed-by-profile.SimulationBenchmark",
           "objectTypeApiName": "HermesProfile",
           "status": "ACTIVE"
         }
@@ -2015,7 +2240,7 @@
         "aliases": [],
         "apiName": "SimulationBenchmark",
         "datasources": [],
-        "description": "A recorded simulation benchmark run producing evidence artifacts for robot performance evaluation.",
+        "description": "A recorded simulation benchmark run with evidence artifacts, scoring metrics, and pass/fail determination.",
         "displayName": "Simulation Benchmark",
         "icon": {
           "color": "#2D72D2",
@@ -2031,6 +2256,30 @@
             },
             "displayName": "BenchmarkId",
             "rid": "ri.SimulationBenchmark.benchmarkId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SimulationBenchmark.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compositeScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CompositeScore",
+            "rid": "ri.SimulationBenchmark.compositeScore",
             "status": {
               "type": "active"
             },
@@ -2085,6 +2334,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "executedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExecutedAt",
+            "rid": "ri.SimulationBenchmark.executedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2109,48 +2370,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hermesProfile": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "HermesProfile",
-            "rid": "ri.SimulationBenchmark.hermesProfile",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isPassing": {
+          "isPassed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPassing",
-            "rid": "ri.SimulationBenchmark.isPassing",
+            "displayName": "IsPassed",
+            "rid": "ri.SimulationBenchmark.isPassed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RunTimestamp",
-            "rid": "ri.SimulationBenchmark.runTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SimulationBenchmark.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scoreValue": {
+          "passThreshold": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ScoreValue",
-            "rid": "ri.SimulationBenchmark.scoreValue",
+            "displayName": "PassThreshold",
+            "rid": "ri.SimulationBenchmark.passThreshold",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SimulationBenchmark.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2191,7 +2452,7 @@
     "SplitContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2200,10 +2461,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredProducts",
-          "cardinality": "MANY",
-          "displayName": "coveredProducts",
-          "linkTypeRid": "ri.SplitContract.contract-covers-product.GiemonProductModel",
+          "apiName": "governedProduct",
+          "cardinality": "ONE",
+          "displayName": "governedProduct",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GiemonProductModel.product-governed-by-contract.SplitContract",
           "objectTypeApiName": "GiemonProductModel",
           "status": "ACTIVE"
         }
@@ -2212,8 +2474,8 @@
         "aliases": [],
         "apiName": "SplitContract",
         "datasources": [],
-        "description": "A contract record defining how the Kami provider splits responsibilities across Giemon subsystems.",
-        "displayName": "Kami Provider Split Contract",
+        "description": "A governance contract governing the split between Giemon-specific and cross-cutting robotics concerns, with egress posture and execution mode.",
+        "displayName": "Split Contract",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -2222,24 +2484,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "contractEdnPath": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContractEdnPath",
-            "rid": "ri.SplitContract.contractEdnPath",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SplitContract.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contractName": {
+          "contractId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContractName",
-            "rid": "ri.SplitContract.contractName",
+            "displayName": "ContractId",
+            "rid": "ri.SplitContract.contractId",
             "status": {
               "type": "active"
             },
@@ -2270,18 +2532,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enforcedSince": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EnforcedSince",
-            "rid": "ri.SplitContract.enforcedSince",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
@@ -2306,6 +2556,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "governanceDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceDigest",
+            "rid": "ri.SplitContract.governanceDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2318,36 +2580,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnforced": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsEnforced",
-            "rid": "ri.SplitContract.isEnforced",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "providerName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProviderName",
-            "rid": "ri.SplitContract.providerName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SplitContract.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "splitRatio": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "SplitRatio",
-            "rid": "ri.SplitContract.splitRatio",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SplitContract.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SignedAt",
+            "rid": "ri.SplitContract.signedAt",
             "status": {
               "type": "active"
             },
@@ -2384,54 +2646,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "giemonKaigoOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "giemonKaigoOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.giemon-kaigo-ontology-to-repository-anchor.GiemonProductModel",
+          "objectTypeApiName": "GiemonProductModel",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "giemonKaigoOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "giemonKaigoOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.giemon-kaigo-ontology-to-canonical-parent.GiemonProductModel",
+          "objectTypeApiName": "GiemonProductModel",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGiemon",
-    "description": "Ontology for the Giemon open-hardware robot product line covering product models, articulation kinematics, simulation benchmarks, and in-home-care application governance.",
-    "displayName": "Giemon Robot Product Ontology",
+    "description": "Ontology for the Giemon open-hardware robot product line (Otete, Hitogata, Caterpillar) and its in-home-care Kaigo application, covering product models, articulation kinematics, simulation benchmarks,",
+    "displayName": "Giemon Kaigo Product Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-giemon-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
