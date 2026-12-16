@@ -17,37 +17,37 @@ import type {
 
 export namespace SplitContract {
   export type PropertyKeys =
-    | 'contractEdnPath'
-    | 'contractName'
+    | 'canonicalTargetId'
+    | 'contractId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enforcedSince'
     | 'entityId'
     | 'executionMode'
+    | 'governanceDigest'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'providerName'
-    | 'splitRatio'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredProducts: GiemonProductModel.ObjectSet;
+    readonly governedProduct: $SingleLinkAccessor<GiemonProductModel>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContractEdnPath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contractEdnPath: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContractName'
+     *   display name: 'ContractId'
      */
-    readonly contractName: $PropType['string'] | undefined;
+    readonly contractId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,12 +63,6 @@ export namespace SplitContract {
     /**
      *   property status: active
      *
-     *   display name: 'EnforcedSince'
-     */
-    readonly enforcedSince: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -81,27 +75,33 @@ export namespace SplitContract {
     /**
      *   property status: active
      *
+     *   display name: 'GovernanceDigest'
+     */
+    readonly governanceDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProviderName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly providerName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SplitRatio'
+     *   display name: 'SignedAt'
      */
-    readonly splitRatio: $PropType['double'] | undefined;
+    readonly signedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +144,8 @@ export interface SplitContract extends $ObjectTypeDefinition {
     strictProps: SplitContract.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SplitContract';
-    description: 'A contract record defining how the Kami provider splits responsibilities across Giemon subsystems.';
-    displayName: 'Kami Provider Split Contract';
+    description: 'A governance contract governing the split between Giemon-specific and cross-cutting robotics concerns, with egress posture and execution mode.';
+    displayName: 'Split Contract';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,13 +153,13 @@ export interface SplitContract extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredProducts: $ObjectMetadata.Link<GiemonProductModel, true>;
+      governedProduct: $ObjectMetadata.Link<GiemonProductModel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +168,15 @@ export interface SplitContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContractEdnPath'
+       *   display name: 'CanonicalTargetId'
        */
-      contractEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContractName'
+       *   display name: 'ContractId'
        */
-      contractName: $PropertyDef<'string', 'nullable', 'single'>;
+      contractId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +192,6 @@ export interface SplitContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnforcedSince'
-       */
-      enforcedSince: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -210,27 +204,33 @@ export interface SplitContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GovernanceDigest'
+       */
+      governanceDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'OntologyVerificationState'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProviderName'
+       *   display name: 'RepositoryAnchorId'
        */
-      providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SplitRatio'
+       *   display name: 'SignedAt'
        */
-      splitRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

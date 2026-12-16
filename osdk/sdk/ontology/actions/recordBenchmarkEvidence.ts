@@ -17,6 +17,18 @@ export namespace recordBenchmarkEvidence {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compositeScore: {
+      displayName: 'CompositeScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,6 +53,12 @@ export namespace recordBenchmarkEvidence {
       nullable: false;
       type: 'string';
     };
+    executedAt: {
+      displayName: 'ExecutedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,29 +71,29 @@ export namespace recordBenchmarkEvidence {
       nullable: false;
       type: 'string';
     };
-    hermesProfile: {
-      displayName: 'HermesProfile';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isPassing: {
-      displayName: 'IsPassing';
+    isPassed: {
+      displayName: 'IsPassed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    runTimestamp: {
-      displayName: 'RunTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    scoreValue: {
-      displayName: 'ScoreValue';
+    passThreshold: {
+      displayName: 'PassThreshold';
       multiplicity: false;
       nullable: true;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,14 @@ export namespace recordBenchmarkEvidence {
   };
 
   /**
-   * Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run.
+   * Attach evidence artifacts to a benchmark run, compute the compositeScore, and determine isPassed against the passThreshold.
    */
   export interface Params {
     readonly benchmarkId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compositeScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +127,19 @@ export namespace recordBenchmarkEvidence {
 
     readonly evidencePath: ActionParam.PrimitiveType<'string'>;
 
+    readonly executedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hermesProfile: ActionParam.PrimitiveType<'string'>;
+    readonly isPassed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isPassing?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly passThreshold?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly scoreValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace recordBenchmarkEvidence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run.
+     * Attach evidence artifacts to a benchmark run, compute the compositeScore, and determine isPassed against the passThreshold.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordBenchmarkEvidence.Params,
@@ -140,30 +164,33 @@ export namespace recordBenchmarkEvidence {
 }
 
 /**
- * Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run.
+ * Attach evidence artifacts to a benchmark run, compute the compositeScore, and determine isPassed against the passThreshold.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} benchmarkId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} compositeScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} evidencePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [executedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hermesProfile
- * @param {ActionParam.PrimitiveType<"boolean">} [isPassing]
- * @param {ActionParam.PrimitiveType<"timestamp">} [runTimestamp]
- * @param {ActionParam.PrimitiveType<"double">} [scoreValue]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [passThreshold]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordBenchmarkEvidence extends ActionDefinition<recordBenchmarkEvidence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordBenchmarkEvidence';
-    description: 'Creates or updates a simulation benchmark record with evidence path, score, and pass/fail status from a Hermes profile run.';
+    description: 'Attach evidence artifacts to a benchmark run, compute the compositeScore, and determine isPassed against the passThreshold.';
     displayName: 'Record Benchmark Evidence';
     modifiedEntities: {
       SimulationBenchmark: {

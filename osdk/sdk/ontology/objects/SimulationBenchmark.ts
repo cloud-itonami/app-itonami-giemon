@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ArticulationKinematics } from './ArticulationKinematics.js';
 import type { HermesProfile } from './HermesProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,21 +19,25 @@ import type {
 export namespace SimulationBenchmark {
   export type PropertyKeys =
     | 'benchmarkId'
+    | 'canonicalTargetId'
+    | 'compositeScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'evidencePath'
+    | 'executedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hermesProfile'
-    | 'isPassing'
-    | 'runTimestamp'
-    | 'scoreValue'
+    | 'isPassed'
+    | 'ontologyVerificationState'
+    | 'passThreshold'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly benchmarks: HermesProfile.ObjectSet;
+    readonly executingProfile: $SingleLinkAccessor<HermesProfile>;
+    readonly kinematicsRecord: $SingleLinkAccessor<ArticulationKinematics>;
   }
 
   export interface Props {
@@ -42,6 +47,18 @@ export namespace SimulationBenchmark {
      *   display name: 'BenchmarkId'
      */
     readonly benchmarkId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompositeScore'
+     */
+    readonly compositeScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +86,12 @@ export namespace SimulationBenchmark {
     /**
      *   property status: active
      *
+     *   display name: 'ExecutedAt'
+     */
+    readonly executedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,27 +104,27 @@ export namespace SimulationBenchmark {
     /**
      *   property status: active
      *
-     *   display name: 'HermesProfile'
+     *   display name: 'IsPassed'
      */
-    readonly hermesProfile: $PropType['string'] | undefined;
+    readonly isPassed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPassing'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPassing: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunTimestamp'
+     *   display name: 'PassThreshold'
      */
-    readonly runTimestamp: $PropType['timestamp'] | undefined;
+    readonly passThreshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScoreValue'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scoreValue: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +167,7 @@ export interface SimulationBenchmark extends $ObjectTypeDefinition {
     strictProps: SimulationBenchmark.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SimulationBenchmark';
-    description: 'A recorded simulation benchmark run producing evidence artifacts for robot performance evaluation.';
+    description: 'A recorded simulation benchmark run with evidence artifacts, scoring metrics, and pass/fail determination.';
     displayName: 'Simulation Benchmark';
     icon: {
       type: 'blueprint';
@@ -153,13 +176,14 @@ export interface SimulationBenchmark extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      benchmarks: $ObjectMetadata.Link<HermesProfile, true>;
+      executingProfile: $ObjectMetadata.Link<HermesProfile, false>;
+      kinematicsRecord: $ObjectMetadata.Link<ArticulationKinematics, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,6 +195,18 @@ export interface SimulationBenchmark extends $ObjectTypeDefinition {
        *   display name: 'BenchmarkId'
        */
       benchmarkId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompositeScore'
+       */
+      compositeScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +234,12 @@ export interface SimulationBenchmark extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExecutedAt'
+       */
+      executedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,27 +252,27 @@ export interface SimulationBenchmark extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HermesProfile'
+       *   display name: 'IsPassed'
        */
-      hermesProfile: $PropertyDef<'string', 'nullable', 'single'>;
+      isPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPassing'
+       *   display name: 'OntologyVerificationState'
        */
-      isPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunTimestamp'
+       *   display name: 'PassThreshold'
        */
-      runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      passThreshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScoreValue'
+       *   display name: 'RepositoryAnchorId'
        */
-      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

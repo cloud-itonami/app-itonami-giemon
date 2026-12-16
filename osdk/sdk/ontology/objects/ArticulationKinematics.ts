@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GiemonProductModel } from './GiemonProductModel.js';
+import type { SimulationBenchmark } from './SimulationBenchmark.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,34 @@ import type {
 
 export namespace ArticulationKinematics {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'endEffectorPosition'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isTorqueValidated'
-    | 'jointCount'
-    | 'maxTorqueNm'
-    | 'reachMm'
+    | 'isTorqueValid'
+    | 'jointAngles'
+    | 'ontologyVerificationState'
+    | 'peakTorqueNm'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'validationStatus'
-    | 'validationTimestamp';
+    | 'validatedAt'
+    | 'validationDigest';
 
   export interface Links {
+    readonly benchmarkRuns: SimulationBenchmark.ObjectSet;
     readonly productModel: $SingleLinkAccessor<GiemonProductModel>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,6 +58,12 @@ export namespace ArticulationKinematics {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EndEffectorPosition'
+     */
+    readonly endEffectorPosition: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,27 +85,33 @@ export namespace ArticulationKinematics {
     /**
      *   property status: active
      *
-     *   display name: 'IsTorqueValidated'
+     *   display name: 'IsTorqueValid'
      */
-    readonly isTorqueValidated: $PropType['boolean'] | undefined;
+    readonly isTorqueValid: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JointCount'
+     *   display name: 'JointAngles'
      */
-    readonly jointCount: $PropType['integer'] | undefined;
+    readonly jointAngles: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxTorqueNm'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxTorqueNm: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReachMm'
+     *   display name: 'PeakTorqueNm'
      */
-    readonly reachMm: $PropType['double'] | undefined;
+    readonly peakTorqueNm: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,21 +121,15 @@ export namespace ArticulationKinematics {
     /**
      *   property status: active
      *
+     *   display name: 'ValidatedAt'
+     */
+    readonly validatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValidationStatus'
-     */
-    readonly validationStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValidationTimestamp'
-     */
-    readonly validationTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +160,7 @@ export interface ArticulationKinematics extends $ObjectTypeDefinition {
     strictProps: ArticulationKinematics.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ArticulationKinematics';
-    description: "Forward kinematics and torque validation record for a Giemon robot's joint chain.";
+    description: 'Forward kinematics and torque validation record for a specific joint configuration of a Giemon product model.';
     displayName: 'Articulation Kinematics Record';
     icon: {
       type: 'blueprint';
@@ -153,18 +169,25 @@ export interface ArticulationKinematics extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      benchmarkRuns: $ObjectMetadata.Link<SimulationBenchmark, true>;
       productModel: $ObjectMetadata.Link<GiemonProductModel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,6 +200,12 @@ export interface ArticulationKinematics extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EndEffectorPosition'
+       */
+      endEffectorPosition: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,27 +227,33 @@ export interface ArticulationKinematics extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTorqueValidated'
+       *   display name: 'IsTorqueValid'
        */
-      isTorqueValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isTorqueValid: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JointCount'
+       *   display name: 'JointAngles'
        */
-      jointCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      jointAngles: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxTorqueNm'
+       *   display name: 'OntologyVerificationState'
        */
-      maxTorqueNm: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReachMm'
+       *   display name: 'PeakTorqueNm'
        */
-      reachMm: $PropertyDef<'double', 'nullable', 'single'>;
+      peakTorqueNm: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,21 +263,15 @@ export interface ArticulationKinematics extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ValidatedAt'
+       */
+      validatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValidationStatus'
-       */
-      validationStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValidationTimestamp'
-       */
-      validationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.ArticulationKinematics';
     status: 'ACTIVE';

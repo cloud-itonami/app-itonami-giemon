@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateArticulationTorque {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace validateArticulationTorque {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    endEffectorPosition: {
+      displayName: 'EndEffectorPosition';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -41,32 +53,44 @@ export namespace validateArticulationTorque {
       nullable: false;
       type: 'string';
     };
-    isTorqueValidated: {
-      displayName: 'IsTorqueValidated';
+    isTorqueValid: {
+      displayName: 'IsTorqueValid';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    jointCount: {
-      displayName: 'JointCount';
+    jointAngles: {
+      displayName: 'JointAngles';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
-    maxTorqueNm: {
-      displayName: 'MaxTorqueNm';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    peakTorqueNm: {
+      displayName: 'PeakTorqueNm';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    reachMm: {
-      displayName: 'ReachMm';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validatedAt: {
+      displayName: 'ValidatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -77,27 +101,19 @@ export namespace validateArticulationTorque {
       nullable: false;
       type: 'string';
     };
-    validationStatus: {
-      displayName: 'ValidationStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    validationTimestamp: {
-      displayName: 'ValidationTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp.
+   * Run forward kinematics and torque validation on a kinematics record, computing peakTorqueNm, setting isTorqueValid, and stamping validatedAt.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly endEffectorPosition: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -105,27 +121,27 @@ export namespace validateArticulationTorque {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isTorqueValidated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isTorqueValid?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly jointCount: ActionParam.PrimitiveType<'integer'>;
+    readonly jointAngles: ActionParam.PrimitiveType<'string'>;
 
-    readonly maxTorqueNm: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reachMm: ActionParam.PrimitiveType<'double'>;
+    readonly peakTorqueNm: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly validatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly validationStatus?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly validationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp.
+     * Run forward kinematics and torque validation on a kinematics record, computing peakTorqueNm, setting isTorqueValid, and stamping validatedAt.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateArticulationTorque.Params,
@@ -140,30 +156,32 @@ export namespace validateArticulationTorque {
 }
 
 /**
- * Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp.
+ * Run forward kinematics and torque validation on a kinematics record, computing peakTorqueNm, setting isTorqueValid, and stamping validatedAt.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} endEffectorPosition
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isTorqueValidated]
- * @param {ActionParam.PrimitiveType<"integer">} jointCount
- * @param {ActionParam.PrimitiveType<"double">} maxTorqueNm
- * @param {ActionParam.PrimitiveType<"double">} reachMm
+ * @param {ActionParam.PrimitiveType<"boolean">} [isTorqueValid]
+ * @param {ActionParam.PrimitiveType<"string">} jointAngles
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} peakTorqueNm
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [validatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [validationStatus]
- * @param {ActionParam.PrimitiveType<"timestamp">} [validationTimestamp]
  */
 export interface validateArticulationTorque extends ActionDefinition<validateArticulationTorque.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateArticulationTorque';
-    description: 'Runs forward kinematics torque validation on all joints of the target kinematics record and updates the validation status and timestamp.';
+    description: 'Run forward kinematics and torque validation on a kinematics record, computing peakTorqueNm, setting isTorqueValid, and stamping validatedAt.';
     displayName: 'Validate Articulation Torque';
     modifiedEntities: {
       ArticulationKinematics: {

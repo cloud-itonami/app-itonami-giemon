@@ -1,0 +1,1212 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-giemon
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.giemonkaigoontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-giemon")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 200)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1135)
+    (:md/sha256 "fc0438098ac530de1e210802fd469892217f17788d647f93eba1061bb901f627"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8217)
+    (:md/sha256 "a3ac0c133c571f30d0196696344182a0b52630ca3858c85d899b77b17ddc760c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1453)
+    (:md/sha256 "2d991a10a245653b0d0dc04ee7a7af2f760db181b0a0dc9757b3dd3f141b925a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "hermes/profiles/giemon-sim-bench/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 4945)
+    (:md/sha256 "4898e605891d870b908493a85bf65fafa2a2f543c3c55d55ce12968cca870fd5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "hermes/profiles/giemon-sim-falsify/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2797)
+    (:md/sha256 "71890ebea507d2fdeb1dd4630e690f13ac50c90a2d156b9d45b083d99ab76c19"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "hermes/profiles/giemon-sim-maint/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2173)
+    (:md/sha256 "f97102387d7d7e4126f59eaa10ba121ae9662ca5fb2e756dcba21bd847cb83dc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "hermes/profiles/giemon-sim-rank/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 5152)
+    (:md/sha256 "f3bf0a7f558b84f4ead6b4c2ac4c191e0deb5b46c0ba793283196fa2adbb2a23"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "hermes/profiles/giemon-sim/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 6314)
+    (:md/sha256 "ea65b52e6d46e9f74097dbf8fbcccb75112fa810778cee381a62fa88d682e8fd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "sim-loop/evidence/_probe_write_test.md")
+    (:md/role :doc)
+    (:md/bytes 0)
+    (:md/sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "sim-loop/evidence/bench-001.md")
+    (:md/role :doc)
+    (:md/bytes 1735)
+    (:md/sha256 "f2bd458ea76c81fd8910d52f283d1853f696d2a24a46347fb1ed0264b388cdcb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "sim-loop/evidence/bench-002.md")
+    (:md/role :doc)
+    (:md/bytes 2359)
+    (:md/sha256 "1b02ba0bc72fb80a827c494c8c6f0e6c73018d4354d9ebdf3c53ca66accd1373"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "sim-loop/evidence/bench-003.md")
+    (:md/role :doc)
+    (:md/bytes 2512)
+    (:md/sha256 "8615633bd2e8b62b6c73f97091a96c976d24cf3d1f1cffad5e8cf0239ebb3523"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "sim-loop/evidence/bench-004.md")
+    (:md/role :doc)
+    (:md/bytes 2648)
+    (:md/sha256 "41f3ebfdfdd084b6639977568ac7d14cdaf8235d5501773d66968e610ea31d7b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-14
+    (:md/path "sim-loop/evidence/bench-005.md")
+    (:md/role :doc)
+    (:md/bytes 2669)
+    (:md/sha256 "0123f26c28f911da27f04319d6dbf05d9c7258b8c5c36118a45ce0816e9f9329"))
+
+  (instance :gov/DocumentationArtifact :md/doc-15
+    (:md/path "sim-loop/evidence/bench-006.md")
+    (:md/role :doc)
+    (:md/bytes 2541)
+    (:md/sha256 "fea72dc46cd3d03291c533ffdc18034ec029f889c64cca4f1960a94ab9e0f61c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-16
+    (:md/path "sim-loop/evidence/bench-007.md")
+    (:md/role :doc)
+    (:md/bytes 3020)
+    (:md/sha256 "20b4281546343d8a9e9207fe3404edad61535c3ed5e4937a425cb31a5e95723a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-17
+    (:md/path "sim-loop/evidence/bench-008.md")
+    (:md/role :doc)
+    (:md/bytes 2868)
+    (:md/sha256 "49d55645bf0b332e6646bf56a99c27565553fdd3ca87f565f78500f10ac57123"))
+
+  (instance :gov/DocumentationArtifact :md/doc-18
+    (:md/path "sim-loop/evidence/bench-009.md")
+    (:md/role :doc)
+    (:md/bytes 2944)
+    (:md/sha256 "ec2b14e3011fc398b5e3d1b3fc105e9b81d7d95336266ec0007f5188d369c9ac"))
+
+  (instance :gov/DocumentationArtifact :md/doc-19
+    (:md/path "sim-loop/evidence/bench-010.md")
+    (:md/role :doc)
+    (:md/bytes 3222)
+    (:md/sha256 "20482e77b7a51944a572ad7baa50f16797200e0426b376deacada275bdabae50"))
+
+  (instance :gov/DocumentationArtifact :md/doc-20
+    (:md/path "sim-loop/evidence/bench-011.md")
+    (:md/role :doc)
+    (:md/bytes 2945)
+    (:md/sha256 "c34aede908d937c5c49b3ec2987991ed979b934d53af6339521c3e3d416286ef"))
+
+  (instance :gov/DocumentationArtifact :md/doc-21
+    (:md/path "sim-loop/evidence/bench-012.md")
+    (:md/role :doc)
+    (:md/bytes 2894)
+    (:md/sha256 "aa1fe20c5df9e0ebf8cb85ae25d88ae67426cc4197ecfc48bb09d84482e08b6a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-22
+    (:md/path "sim-loop/evidence/bench-013.md")
+    (:md/role :doc)
+    (:md/bytes 3331)
+    (:md/sha256 "ea228982c70316fa1678a70bf7f62d555e10eaf9259049c4eca29b83f1c6efeb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-23
+    (:md/path "sim-loop/evidence/bench-014.md")
+    (:md/role :doc)
+    (:md/bytes 3585)
+    (:md/sha256 "ef54da2a3c89289705343fb0436e24374aadd08a1b5ffb82e6b1df1f2b93367f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-24
+    (:md/path "sim-loop/evidence/bench-015.md")
+    (:md/role :doc)
+    (:md/bytes 3728)
+    (:md/sha256 "ebda2feb767d539535631d00c2f322ba7866a6585bb33e91aa5e3f2e7de7c133"))
+
+  (instance :gov/DocumentationArtifact :md/doc-25
+    (:md/path "sim-loop/evidence/bench-016.md")
+    (:md/role :doc)
+    (:md/bytes 3824)
+    (:md/sha256 "65a2f1233a0be26d62c80788f89e7da6185790b0eb009ccf7539421bbd93eccf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-26
+    (:md/path "sim-loop/evidence/bench-017.md")
+    (:md/role :doc)
+    (:md/bytes 3805)
+    (:md/sha256 "765f89f7babc86be738020f73dc4e82b3f6e32dfac56ae993c3e1ef1baaf2abc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-27
+    (:md/path "sim-loop/evidence/bench-018.md")
+    (:md/role :doc)
+    (:md/bytes 3570)
+    (:md/sha256 "bffdf653858b5b672e3428b3f2af11f7be36eeb2779f953e5cde111176764315"))
+
+  (instance :gov/DocumentationArtifact :md/doc-28
+    (:md/path "sim-loop/evidence/bench-019.md")
+    (:md/role :doc)
+    (:md/bytes 3700)
+    (:md/sha256 "caee177d9e780563d67b8a342ffc713bb783ec7519a2ad5a07edc8d511688d28"))
+
+  (instance :gov/DocumentationArtifact :md/doc-29
+    (:md/path "sim-loop/evidence/bench-020.md")
+    (:md/role :doc)
+    (:md/bytes 3841)
+    (:md/sha256 "a9ed6dd9a9278e421fcf33c63ad7304a4713004f55b31993ef916362837eea35"))
+
+  (instance :gov/DocumentationArtifact :md/doc-30
+    (:md/path "sim-loop/evidence/bench-021.md")
+    (:md/role :doc)
+    (:md/bytes 4845)
+    (:md/sha256 "f5d366d7a9b2466ec4b10b50e5eaa9d6293e732ec0451c9592c51b32e3597531"))
+
+  (instance :gov/DocumentationArtifact :md/doc-31
+    (:md/path "sim-loop/evidence/bench-022.md")
+    (:md/role :doc)
+    (:md/bytes 4029)
+    (:md/sha256 "051d929d1e1f11c54da5e4e9a89f1afe978fbbe9cf6a30e0cc13140b05fccf32"))
+
+  (instance :gov/DocumentationArtifact :md/doc-32
+    (:md/path "sim-loop/evidence/bench-023.md")
+    (:md/role :doc)
+    (:md/bytes 3749)
+    (:md/sha256 "3468b90ceb7cd2c1c19788807b4c028c5aad3c93d1a78fa60741cd0f0b851bbf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-33
+    (:md/path "sim-loop/evidence/bench-024.md")
+    (:md/role :doc)
+    (:md/bytes 4034)
+    (:md/sha256 "453fc83affce6c83caa03e76452d199c483f41cff9d2cae0a23b3eda6d9f8ce7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-34
+    (:md/path "sim-loop/evidence/bench-025.md")
+    (:md/role :doc)
+    (:md/bytes 4376)
+    (:md/sha256 "b5f7563a31f6b4ff07590c29cf6f8f2252b54feded88ad39081ca3ba24125603"))
+
+  (instance :gov/DocumentationArtifact :md/doc-35
+    (:md/path "sim-loop/evidence/bench-026.md")
+    (:md/role :doc)
+    (:md/bytes 4315)
+    (:md/sha256 "09ac8f1f3100faad527dda426c55c520c10f87ee20be3f103f515f3955fc023e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-36
+    (:md/path "sim-loop/evidence/bench-027.md")
+    (:md/role :doc)
+    (:md/bytes 4521)
+    (:md/sha256 "d4e845059eb99866c35e6b45ab0ffaa3b87ea7320fa08e8cc1d82d3065c418d2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-37
+    (:md/path "sim-loop/evidence/bench-028.md")
+    (:md/role :doc)
+    (:md/bytes 4554)
+    (:md/sha256 "911cdc5857d89f1a000851aa33b2d03aa6ddfc79e05c7575ed63ed015b624042"))
+
+  (instance :gov/DocumentationArtifact :md/doc-38
+    (:md/path "sim-loop/evidence/bench-029.md")
+    (:md/role :doc)
+    (:md/bytes 4515)
+    (:md/sha256 "317d1424a55dcea0b3883cfb7c1bbf68ee31a4e2872d735012cbc4876ae3376b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-39
+    (:md/path "sim-loop/evidence/bench-030.md")
+    (:md/role :doc)
+    (:md/bytes 4418)
+    (:md/sha256 "c5cc420406d2a21576348dc4701bc71f264a0d41e7d0b8403730c45997bc4c86"))
+
+  (instance :gov/DocumentationArtifact :md/doc-40
+    (:md/path "sim-loop/evidence/bench-031.md")
+    (:md/role :doc)
+    (:md/bytes 4488)
+    (:md/sha256 "95716f6e61844b30f965875f91b756845f5fcd94ee0771e83950988f76af88b5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-41
+    (:md/path "sim-loop/evidence/bench-032.md")
+    (:md/role :doc)
+    (:md/bytes 4501)
+    (:md/sha256 "c5f0a707acd5f7224483d116e07c31390bb69d75eabc560ae5dc381c6a71419d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-42
+    (:md/path "sim-loop/evidence/bench-033.md")
+    (:md/role :doc)
+    (:md/bytes 4539)
+    (:md/sha256 "52c80c715ea5105d9fb2d7455f3f13cc8ebcb32f7925b08f0874e579f1145b9f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-43
+    (:md/path "sim-loop/evidence/bench-034.md")
+    (:md/role :doc)
+    (:md/bytes 4561)
+    (:md/sha256 "28ba13483d1fa8e8fab3906cf96b8f87ca538dce29dd528965d9845b9584b8c2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-44
+    (:md/path "sim-loop/evidence/bench-035.md")
+    (:md/role :doc)
+    (:md/bytes 4783)
+    (:md/sha256 "efe1b710d8702169245985eb9f0cd11cfcf7622658b7f2992ba2a699f213d951"))
+
+  (instance :gov/DocumentationArtifact :md/doc-45
+    (:md/path "sim-loop/evidence/bench-036.md")
+    (:md/role :doc)
+    (:md/bytes 4716)
+    (:md/sha256 "76cfb64eb3c207da4a71d4d53f787fc0b3b96041784e087627d2d2c895473369"))
+
+  (instance :gov/DocumentationArtifact :md/doc-46
+    (:md/path "sim-loop/evidence/bench-037.md")
+    (:md/role :doc)
+    (:md/bytes 4630)
+    (:md/sha256 "c0ab343b2766067a4ab86730fa8de4e4b98bbc302b8788d1844d12cc6ab1f0a5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-47
+    (:md/path "sim-loop/evidence/bench-038.md")
+    (:md/role :doc)
+    (:md/bytes 4742)
+    (:md/sha256 "2df8bc6ae751006c5f87c34641ca1002f9999e07bf8f427b40caec7b99ca6766"))
+
+  (instance :gov/DocumentationArtifact :md/doc-48
+    (:md/path "sim-loop/evidence/bench-039.md")
+    (:md/role :doc)
+    (:md/bytes 4726)
+    (:md/sha256 "821a98cfd776f374b5b1b90160897280e150498b8667e99a3a847c475c42fb09"))
+
+  (instance :gov/DocumentationArtifact :md/doc-49
+    (:md/path "sim-loop/evidence/bench-040.md")
+    (:md/role :doc)
+    (:md/bytes 5453)
+    (:md/sha256 "dbde7ed05f36955d91a576c03b98e409f28785540da7465a17934d928afb0064"))
+
+  (instance :gov/DocumentationArtifact :md/doc-50
+    (:md/path "sim-loop/evidence/bench-041.md")
+    (:md/role :doc)
+    (:md/bytes 5101)
+    (:md/sha256 "2b8fcee8bef1a2e0f79fe164387afb5bee3aee239a9851b96031817734eafe73"))
+
+  (instance :gov/DocumentationArtifact :md/doc-51
+    (:md/path "sim-loop/evidence/bench-042.md")
+    (:md/role :doc)
+    (:md/bytes 5000)
+    (:md/sha256 "3ce95d7bfb1b049442cb0b757e40b94eaef5458d2aa58f2ddbc6e6c455cbd6ec"))
+
+  (instance :gov/DocumentationArtifact :md/doc-52
+    (:md/path "sim-loop/evidence/bench-043.md")
+    (:md/role :doc)
+    (:md/bytes 5672)
+    (:md/sha256 "d547e28e4d760495785009b43287d1bdf276242bc2c710136c21653bab48c02c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-53
+    (:md/path "sim-loop/evidence/bench-044.md")
+    (:md/role :doc)
+    (:md/bytes 5174)
+    (:md/sha256 "9d0a18a1a3f21608faa46f0ccf5012ded62ac58df1cee22faa2b9f209aad986e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-54
+    (:md/path "sim-loop/evidence/bench-045.md")
+    (:md/role :doc)
+    (:md/bytes 4668)
+    (:md/sha256 "991689542d9a1f9b38c8525443fcdc0d881677bbea5c9c77e9e353758927d773"))
+
+  (instance :gov/DocumentationArtifact :md/doc-55
+    (:md/path "sim-loop/evidence/bench-046.md")
+    (:md/role :doc)
+    (:md/bytes 4575)
+    (:md/sha256 "777604c77ab22c3081dc06d406df847b79a443e1c55774384e01d2121873ad0d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-56
+    (:md/path "sim-loop/evidence/bench-047.md")
+    (:md/role :doc)
+    (:md/bytes 3834)
+    (:md/sha256 "47c0c04860022f8bd3708e9e73d950054357632586ca7b6c0abff35480c4ec43"))
+
+  (instance :gov/DocumentationArtifact :md/doc-57
+    (:md/path "sim-loop/evidence/bench-048.md")
+    (:md/role :doc)
+    (:md/bytes 3857)
+    (:md/sha256 "213263e9eefc67d915a7736b7dff9db4506c03ad88977dc7cc23da0f290993eb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-58
+    (:md/path "sim-loop/evidence/bench-049.md")
+    (:md/role :doc)
+    (:md/bytes 3847)
+    (:md/sha256 "89b16ffe03907a4adc6fe904f0796e75cf9de2cd97fa89ce8f40b3eb9b8cc7a9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-59
+    (:md/path "sim-loop/evidence/bench-050.md")
+    (:md/role :doc)
+    (:md/bytes 3791)
+    (:md/sha256 "699daba61117524cc44ec5467bbcce951c0de9b94ef0541f3f67b981fb9154ef"))
+
+  (instance :gov/DocumentationArtifact :md/doc-60
+    (:md/path "sim-loop/evidence/bench-051.md")
+    (:md/role :doc)
+    (:md/bytes 3792)
+    (:md/sha256 "45bcdf2eece10095dedbfd9d2616700196be933d5f5d38b08ae31568ddcb9333"))
+
+  (instance :gov/DocumentationArtifact :md/doc-61
+    (:md/path "sim-loop/evidence/bench-052.md")
+    (:md/role :doc)
+    (:md/bytes 5102)
+    (:md/sha256 "9a33c6cd9a9e69e48045e088a836eb04c2f77a140b512c8ad2d0198b44648788"))
+
+  (instance :gov/DocumentationArtifact :md/doc-62
+    (:md/path "sim-loop/evidence/bench-053.md")
+    (:md/role :doc)
+    (:md/bytes 4804)
+    (:md/sha256 "f1368e967cb16b86a43cd412d0f731e270b43caa09863a74f4496892d136e6f7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-63
+    (:md/path "sim-loop/evidence/bench-054.md")
+    (:md/role :doc)
+    (:md/bytes 4908)
+    (:md/sha256 "c07c7d9db15a3ea6c7c4937039515aa994211d91afe1d11dd2eb5f016f08d52b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-64
+    (:md/path "sim-loop/evidence/bench-055.md")
+    (:md/role :doc)
+    (:md/bytes 4996)
+    (:md/sha256 "38e5b4a4a2289afb4430ed66987d9e1bfcd57e49c2a5325e853a0d5e0ad1622b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-65
+    (:md/path "sim-loop/evidence/bench-056.md")
+    (:md/role :doc)
+    (:md/bytes 5113)
+    (:md/sha256 "e90119e1396783aaa5ec70e07dc5bf9c6ae771e0fda379eddbea856a6b177365"))
+
+  (instance :gov/DocumentationArtifact :md/doc-66
+    (:md/path "sim-loop/evidence/bench-057.md")
+    (:md/role :doc)
+    (:md/bytes 4646)
+    (:md/sha256 "160311a8676c17472f77128b0d00b58da32d28b3d9fd834270a464a5349b3fb0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-67
+    (:md/path "sim-loop/evidence/bench-058.md")
+    (:md/role :doc)
+    (:md/bytes 4841)
+    (:md/sha256 "f5ad4e14ebfadda07b05d4436a8a1a69d887f20e0c62a96a848853c348d7602b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-68
+    (:md/path "sim-loop/evidence/bench-059.md")
+    (:md/role :doc)
+    (:md/bytes 5257)
+    (:md/sha256 "68baf1b52fec109be32e5ab8645842f2e9d15f444d7744c667ade0a8adf65ddd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-69
+    (:md/path "sim-loop/evidence/bench-060.md")
+    (:md/role :doc)
+    (:md/bytes 5537)
+    (:md/sha256 "7eb3a85f1b395348ba110eb78f6e978bdb4324a966aaf67a73fef10987bb13d4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-70
+    (:md/path "sim-loop/evidence/bench-061.md")
+    (:md/role :doc)
+    (:md/bytes 5568)
+    (:md/sha256 "904f38706c2e821a4d981cbec721d5c9dfc34f64aa4bad64382bdc9e48544189"))
+
+  (instance :gov/DocumentationArtifact :md/doc-71
+    (:md/path "sim-loop/evidence/bench-062.md")
+    (:md/role :doc)
+    (:md/bytes 5542)
+    (:md/sha256 "6714743d1db5edfaca609a6a2107e25cf49a4a03e01d39e2dd46d82b4c294d82"))
+
+  (instance :gov/DocumentationArtifact :md/doc-72
+    (:md/path "sim-loop/evidence/bench-063.md")
+    (:md/role :doc)
+    (:md/bytes 5593)
+    (:md/sha256 "a66fcace3cd816e0285691afc4125742812cb3304c8ba07e79bf312a04ac58a6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-73
+    (:md/path "sim-loop/evidence/bench-064.md")
+    (:md/role :doc)
+    (:md/bytes 1579)
+    (:md/sha256 "9db6988815726d2e9dc03eda9b8c33dfbbecb1d4e3f6fd87694389dd39c980af"))
+
+  (instance :gov/DocumentationArtifact :md/doc-74
+    (:md/path "sim-loop/evidence/bench-065.md")
+    (:md/role :doc)
+    (:md/bytes 1965)
+    (:md/sha256 "c41c53a5b949205e0b94f454a8e2d9f04d0b175b21ce1afbc4da3b37a858d447"))
+
+  (instance :gov/DocumentationArtifact :md/doc-75
+    (:md/path "sim-loop/evidence/bench-066.md")
+    (:md/role :doc)
+    (:md/bytes 5852)
+    (:md/sha256 "be3527fe22594626f8cad8c626531833d15c9a0c7b7907922b03ad7193274e92"))
+
+  (instance :gov/DocumentationArtifact :md/doc-76
+    (:md/path "sim-loop/evidence/bench-067.md")
+    (:md/role :doc)
+    (:md/bytes 2004)
+    (:md/sha256 "88fa219438a2df0a9eda1b5bc26ba758154ea60b418c49a01883a9f875cb9710"))
+
+  (instance :gov/DocumentationArtifact :md/doc-77
+    (:md/path "sim-loop/evidence/bench-068.md")
+    (:md/role :doc)
+    (:md/bytes 3286)
+    (:md/sha256 "5b491ca2db57901ec28a87a44dd921601cde2a0bff2cb36ed165b9dc381e0c55"))
+
+  (instance :gov/DocumentationArtifact :md/doc-78
+    (:md/path "sim-loop/evidence/bench-070.md")
+    (:md/role :doc)
+    (:md/bytes 1058)
+    (:md/sha256 "09af8eaef79a1b7be632787d221b545fa96a51397241845a4d8cad47aaa4599d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-79
+    (:md/path "sim-loop/evidence/bench-071.md")
+    (:md/role :doc)
+    (:md/bytes 1615)
+    (:md/sha256 "fad4ca91435a2e5537dbb64791306d8d4448570530f9a944a9f532812beedf45"))
+
+  (instance :gov/DocumentationArtifact :md/doc-80
+    (:md/path "sim-loop/evidence/bench-072.md")
+    (:md/role :doc)
+    (:md/bytes 1952)
+    (:md/sha256 "6942834b41bc9fa93148308411e6514d998eb3dcc174e2ebd95a3d84d91591cc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-81
+    (:md/path "sim-loop/evidence/bench-073.md")
+    (:md/role :doc)
+    (:md/bytes 1769)
+    (:md/sha256 "7c84e70fbd1912c6317a2d6be5d72e9f616b6d38898fd4970eb829f8c161fb91"))
+
+  (instance :gov/DocumentationArtifact :md/doc-82
+    (:md/path "sim-loop/evidence/bench-074.md")
+    (:md/role :doc)
+    (:md/bytes 623)
+    (:md/sha256 "b8f1e43db6d1db972860ad87b65ad949291bcc5c58fe5a8806b52d94a31bee56"))
+
+  (instance :gov/DocumentationArtifact :md/doc-83
+    (:md/path "sim-loop/evidence/bench-075.md")
+    (:md/role :doc)
+    (:md/bytes 735)
+    (:md/sha256 "dff8ca81aabf904da0603bdeb9b907679b763d0055d21fcb0dac304b2f182337"))
+
+  (instance :gov/DocumentationArtifact :md/doc-84
+    (:md/path "sim-loop/evidence/bench-076.md")
+    (:md/role :doc)
+    (:md/bytes 1575)
+    (:md/sha256 "5653e17747e6aab21f17f79c19c5cd2088ab0bcff13b0c75a0285bbcbf72e66f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-85
+    (:md/path "sim-loop/evidence/bench-077.md")
+    (:md/role :doc)
+    (:md/bytes 1733)
+    (:md/sha256 "63e0af30ff399dc9ef82bc30ab05fb2ccff01cef44d1579bb9d01bc1c6652876"))
+
+  (instance :gov/DocumentationArtifact :md/doc-86
+    (:md/path "sim-loop/evidence/bench-078.md")
+    (:md/role :doc)
+    (:md/bytes 1810)
+    (:md/sha256 "9e762b4eb503134d110e576c118fed44b2763f4b3f4430f3822c2b826283c561"))
+
+  (instance :gov/DocumentationArtifact :md/doc-87
+    (:md/path "sim-loop/evidence/bench-080.md")
+    (:md/role :doc)
+    (:md/bytes 2966)
+    (:md/sha256 "6ff7906915ca0ac6eedeb88f3ccef3de638e7a249c33407f4e2f14635a704b8b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-88
+    (:md/path "sim-loop/evidence/bench-082.md")
+    (:md/role :doc)
+    (:md/bytes 552)
+    (:md/sha256 "dc908e8ce1af56ecbb491c4d6803ed7551b455675e0df1ed9c429866f557d6ac"))
+
+  (instance :gov/DocumentationArtifact :md/doc-89
+    (:md/path "sim-loop/evidence/bench-083.md")
+    (:md/role :doc)
+    (:md/bytes 775)
+    (:md/sha256 "435d9fcc986901a28a1022147546afb63c2459d5016d7d513b805d5a11f388f4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-90
+    (:md/path "sim-loop/evidence/bench-084-runB.md")
+    (:md/role :doc)
+    (:md/bytes 1022)
+    (:md/sha256 "b31e18a2053e4bb513f473dc696ccdbd833ad551b79d6e305deb749380020646"))
+
+  (instance :gov/DocumentationArtifact :md/doc-91
+    (:md/path "sim-loop/evidence/bench-084-skipped-load.md")
+    (:md/role :doc)
+    (:md/bytes 0)
+    (:md/sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"))
+
+  (instance :gov/DocumentationArtifact :md/doc-92
+    (:md/path "sim-loop/evidence/bench-084.md")
+    (:md/role :doc)
+    (:md/bytes 874)
+    (:md/sha256 "b87458a914a7e32647e77e0a86f0de6570b9cdb0853b2e2c8348067635b71d48"))
+
+  (instance :gov/DocumentationArtifact :md/doc-93
+    (:md/path "sim-loop/evidence/bench-085.md")
+    (:md/role :doc)
+    (:md/bytes 2608)
+    (:md/sha256 "3b9ec279bfc94122b46daba759f2e31bbe99a44a3cc8cc20e35b48f8b04116f1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-94
+    (:md/path "sim-loop/evidence/bench-086.md")
+    (:md/role :doc)
+    (:md/bytes 1001)
+    (:md/sha256 "d9844da871190b09a4a0556cccfbff05eb9b265f4536c2d7f1d9efc0d1c3b40f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-95
+    (:md/path "sim-loop/evidence/bench-087.md")
+    (:md/role :doc)
+    (:md/bytes 2946)
+    (:md/sha256 "7842023116e55f221dbc949be7d0864a8261630d11c4a2703b417c0e3047e2f6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-96
+    (:md/path "sim-loop/evidence/bench-088.md")
+    (:md/role :doc)
+    (:md/bytes 3236)
+    (:md/sha256 "dec4289b4eccadadad1910a5dad15369457205970fa290c5a3a1887d5428d143"))
+
+  (instance :gov/DocumentationArtifact :md/doc-97
+    (:md/path "sim-loop/evidence/bench-089.md")
+    (:md/role :doc)
+    (:md/bytes 3049)
+    (:md/sha256 "e2e0cccd78a88987b7d7628906903305467141747887ee4ea180a8cdec3e4e36"))
+
+  (instance :gov/DocumentationArtifact :md/doc-98
+    (:md/path "sim-loop/evidence/bench-090.md")
+    (:md/role :doc)
+    (:md/bytes 3132)
+    (:md/sha256 "4777d01baea4ac8489bba77b7d351ec7835a1808b04dc2f1eeb466cc6a61084f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-99
+    (:md/path "sim-loop/evidence/bench-091.md")
+    (:md/role :doc)
+    (:md/bytes 3158)
+    (:md/sha256 "23be72917c84c111d558d82cdd28a0e948cd00c4185011998f58bfe7f0f77873"))
+
+  (instance :gov/DocumentationArtifact :md/doc-100
+    (:md/path "sim-loop/evidence/bench-092.md")
+    (:md/role :doc)
+    (:md/bytes 2999)
+    (:md/sha256 "ce5ce2236aed76a755a9429092b4e80598ef0a381bdee2acbc1530f91555caa2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-101
+    (:md/path "sim-loop/evidence/bench-093.md")
+    (:md/role :doc)
+    (:md/bytes 2807)
+    (:md/sha256 "a545ccc7ee09910815668fff778aa3ac70b36e754067431ddadd72df11a2ffe0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-102
+    (:md/path "sim-loop/evidence/bench-094.md")
+    (:md/role :doc)
+    (:md/bytes 1642)
+    (:md/sha256 "a1391cd79be4552bb39ed6358e7e1c55846ab1dc5bcd6a1d2eef109058d5f956"))
+
+  (instance :gov/DocumentationArtifact :md/doc-103
+    (:md/path "sim-loop/evidence/bench-095.md")
+    (:md/role :doc)
+    (:md/bytes 1666)
+    (:md/sha256 "dc65b2496583a6b604a1a221756ec193c2d576ddd3998b50d6d90bd0744ade3d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-104
+    (:md/path "sim-loop/evidence/bench-096.md")
+    (:md/role :doc)
+    (:md/bytes 1381)
+    (:md/sha256 "85b516fe51bec2af19be3de44814a07098fbb448ff54b4fb27f517e7963eaffa"))
+
+  (instance :gov/DocumentationArtifact :md/doc-105
+    (:md/path "sim-loop/evidence/bench-097.md")
+    (:md/role :doc)
+    (:md/bytes 2076)
+    (:md/sha256 "1f767bdb76150b30855b6a83e1c86b14f3c7e088892e38174d45bc82c9b8b70b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-106
+    (:md/path "sim-loop/evidence/bench-098.md")
+    (:md/role :doc)
+    (:md/bytes 2136)
+    (:md/sha256 "20b796e47403f7c54ae41823b7f891a11094f0584620e22bd31c4e93d1d6b9a3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-107
+    (:md/path "sim-loop/evidence/bench-099.md")
+    (:md/role :doc)
+    (:md/bytes 2419)
+    (:md/sha256 "c062187b6471af10a058e6e45b6f1130ef688876a2fa57c51b06acb8e01256dc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-108
+    (:md/path "sim-loop/evidence/bench-0NN-probe.md")
+    (:md/role :doc)
+    (:md/bytes 829)
+    (:md/sha256 "bc24fca347145549ef41e31077938adbaec9486f623e4e6b55814f576c26b487"))
+
+  (instance :gov/DocumentationArtifact :md/doc-109
+    (:md/path "sim-loop/evidence/bench-1.md")
+    (:md/role :doc)
+    (:md/bytes 1200)
+    (:md/sha256 "35ce5a772cde913ae0d3f267a30891ebbbbaf11b5c076647216b3ae23aeeb6f4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-110
+    (:md/path "sim-loop/evidence/bench-10.md")
+    (:md/role :doc)
+    (:md/bytes 1386)
+    (:md/sha256 "9eca5ffa783a7c70b852fd4656c3de6cff386daa62d01049899f72bde14f978b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-111
+    (:md/path "sim-loop/evidence/bench-100.md")
+    (:md/role :doc)
+    (:md/bytes 2432)
+    (:md/sha256 "c9e43137efc22e6e92f0a789ae72d83da2a8a67c8820106afafba986d62f2465"))
+
+  (instance :gov/DocumentationArtifact :md/doc-112
+    (:md/path "sim-loop/evidence/bench-101.md")
+    (:md/role :doc)
+    (:md/bytes 2335)
+    (:md/sha256 "0e00d8dfa2a64a117802bd8a660facc21502c7483a0c477c59ee27b957ea4d71"))
+
+  (instance :gov/DocumentationArtifact :md/doc-113
+    (:md/path "sim-loop/evidence/bench-102.md")
+    (:md/role :doc)
+    (:md/bytes 2668)
+    (:md/sha256 "1f667689459b0b4c31ca2bbf2d6c33ea9df0f48214c5dc7ea8a6c081808e676c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-114
+    (:md/path "sim-loop/evidence/bench-103.md")
+    (:md/role :doc)
+    (:md/bytes 1070)
+    (:md/sha256 "d4e9e4862c0eb3743d2a4227ec21169bb96b948ac105b9fd7e0b5ce7e15e845f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-115
+    (:md/path "sim-loop/evidence/bench-104.md")
+    (:md/role :doc)
+    (:md/bytes 741)
+    (:md/sha256 "ee84c02b969cdf1f52e0f7b36f9115cf2addea3992c2e72542dd0e8887b44e39"))
+
+  (instance :gov/DocumentationArtifact :md/doc-116
+    (:md/path "sim-loop/evidence/bench-105-skip.md")
+    (:md/role :doc)
+    (:md/bytes 749)
+    (:md/sha256 "a1fcd776b123ceaba71172bb674017ee1ede63e5039ca7442518cc1639b82b57"))
+
+  (instance :gov/DocumentationArtifact :md/doc-117
+    (:md/path "sim-loop/evidence/bench-105.md")
+    (:md/role :doc)
+    (:md/bytes 1667)
+    (:md/sha256 "dc6f4314167e0364b79b681242ce014297bba7b3312cdb5248aca24e2ab4b899"))
+
+  (instance :gov/DocumentationArtifact :md/doc-118
+    (:md/path "sim-loop/evidence/bench-106.md")
+    (:md/role :doc)
+    (:md/bytes 1541)
+    (:md/sha256 "11f19cc6db593642a2a59430eba4a1d6a076e0576300c0a9532f207e25aa2472"))
+
+  (instance :gov/DocumentationArtifact :md/doc-119
+    (:md/path "sim-loop/evidence/bench-107.md")
+    (:md/role :doc)
+    (:md/bytes 824)
+    (:md/sha256 "0318545b7e2c1b2ab7d98d390132db35826a68a21ddd4993f8595f3e2ad1de48"))
+
+  (instance :gov/DocumentationArtifact :md/doc-120
+    (:md/path "sim-loop/evidence/bench-108.md")
+    (:md/role :doc)
+    (:md/bytes 2509)
+    (:md/sha256 "e315a087d7f860145a79ece6c181e58aa7218a6fb9036afe5fcbc45796bdaaa2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-121
+    (:md/path "sim-loop/evidence/bench-109.md")
+    (:md/role :doc)
+    (:md/bytes 2669)
+    (:md/sha256 "e96001358301572b855f8e7ea3d67b0c7555d8574a12dd360298b2fb2acc58e8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-122
+    (:md/path "sim-loop/evidence/bench-11.md")
+    (:md/role :doc)
+    (:md/bytes 1018)
+    (:md/sha256 "b1e9d7e66b2ca7cdb778e456a865bb7c88a92c63d5a196985dd61964d0689ae2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-123
+    (:md/path "sim-loop/evidence/bench-110.md")
+    (:md/role :doc)
+    (:md/bytes 2670)
+    (:md/sha256 "fc34790757667e2b130552ba67b7a548cae6379d553a1b9ea9a8181f6b1cd093"))
+
+  (instance :gov/DocumentationArtifact :md/doc-124
+    (:md/path "sim-loop/evidence/bench-111.md")
+    (:md/role :doc)
+    (:md/bytes 2633)
+    (:md/sha256 "8757620b6deb98ea0dfecd57e74ab2b80c1f7fdb054b0f8f4a8748defe39ef69"))
+
+  (instance :gov/DocumentationArtifact :md/doc-125
+    (:md/path "sim-loop/evidence/bench-112.md")
+    (:md/role :doc)
+    (:md/bytes 2733)
+    (:md/sha256 "2d69ba60cd5aeee8f4f9330c8e0784619265f8c8e4ead377dba7e81bf9cd6d33"))
+
+  (instance :gov/DocumentationArtifact :md/doc-126
+    (:md/path "sim-loop/evidence/bench-113.md")
+    (:md/role :doc)
+    (:md/bytes 2092)
+    (:md/sha256 "dd1235b005937654fa999f177f1c47d127daa63dbb58edcd7173e8fcc5862a43"))
+
+  (instance :gov/DocumentationArtifact :md/doc-127
+    (:md/path "sim-loop/evidence/bench-114.md")
+    (:md/role :doc)
+    (:md/bytes 2250)
+    (:md/sha256 "b3b3d962bb3c345df2ee68e5f26eae299074e957843661ce27c21213e7234d4f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-128
+    (:md/path "sim-loop/evidence/bench-115.md")
+    (:md/role :doc)
+    (:md/bytes 2296)
+    (:md/sha256 "354fde8d42576f7febc7c1969a5cbceed225f1949611efedd942166605ca36c7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-129
+    (:md/path "sim-loop/evidence/bench-116.md")
+    (:md/role :doc)
+    (:md/bytes 2379)
+    (:md/sha256 "1172ccce594839fdd7c3c8d96642648c6ed1d5829be8fd7dea0710651e90a606"))
+
+  (instance :gov/DocumentationArtifact :md/doc-130
+    (:md/path "sim-loop/evidence/bench-117.md")
+    (:md/role :doc)
+    (:md/bytes 2464)
+    (:md/sha256 "470faf337db66718da850e876ce2a2c3f3d11eed9c219e71450be3486f0a75ac"))
+
+  (instance :gov/DocumentationArtifact :md/doc-131
+    (:md/path "sim-loop/evidence/bench-118.md")
+    (:md/role :doc)
+    (:md/bytes 2504)
+    (:md/sha256 "84e41a4657f2728b1001ff8ec918c8dbe0cd4ef60e0aad4947adcc4659d21d9e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-132
+    (:md/path "sim-loop/evidence/bench-119.md")
+    (:md/role :doc)
+    (:md/bytes 2577)
+    (:md/sha256 "b8e2eb4c7428efd373db591451ea1dfeb9efc31349a7ab3261beda364e358733"))
+
+  (instance :gov/DocumentationArtifact :md/doc-133
+    (:md/path "sim-loop/evidence/bench-12.md")
+    (:md/role :doc)
+    (:md/bytes 1030)
+    (:md/sha256 "8fbc6f3d978b495f6ef14ba92a637e4610c8144aab442ea71a7b18172006a298"))
+
+  (instance :gov/DocumentationArtifact :md/doc-134
+    (:md/path "sim-loop/evidence/bench-120.md")
+    (:md/role :doc)
+    (:md/bytes 2396)
+    (:md/sha256 "bd21f9378999d21039d4fd80600b63b85b134ec2c73ece62b92c5b668fa3e54e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-135
+    (:md/path "sim-loop/evidence/bench-121.md")
+    (:md/role :doc)
+    (:md/bytes 2422)
+    (:md/sha256 "1a4af173bfcf473830300e2a6db99694fd46ddffb849411d08744ab1b624f4f3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-136
+    (:md/path "sim-loop/evidence/bench-122.md")
+    (:md/role :doc)
+    (:md/bytes 2275)
+    (:md/sha256 "59d8c0bbff6a6c087a0cfb25e1a468190c67fb22119e6661145d6a4bc8f4eb18"))
+
+  (instance :gov/DocumentationArtifact :md/doc-137
+    (:md/path "sim-loop/evidence/bench-123.md")
+    (:md/role :doc)
+    (:md/bytes 2297)
+    (:md/sha256 "8ec2b49d51aabd9172d8052df961c187dfd142d42ec32672f55b657173402811"))
+
+  (instance :gov/DocumentationArtifact :md/doc-138
+    (:md/path "sim-loop/evidence/bench-124.md")
+    (:md/role :doc)
+    (:md/bytes 1264)
+    (:md/sha256 "a6cc139fe633d0e1dfd4fe7234758dee6c4f8fa1e74bac52ccbc0a828cd16886"))
+
+  (instance :gov/DocumentationArtifact :md/doc-139
+    (:md/path "sim-loop/evidence/bench-125.md")
+    (:md/role :doc)
+    (:md/bytes 1209)
+    (:md/sha256 "5cc48a407eeab96977e060ff7f582d94a61bfd85b9030f6042383c0f8b366128"))
+
+  (instance :gov/DocumentationArtifact :md/doc-140
+    (:md/path "sim-loop/evidence/bench-126.md")
+    (:md/role :doc)
+    (:md/bytes 1228)
+    (:md/sha256 "ed1ba0fc811d618b1843e0e90e1c8157b7fd032d088e0ea043fc95989f4e2745"))
+
+  (instance :gov/DocumentationArtifact :md/doc-141
+    (:md/path "sim-loop/evidence/bench-127.md")
+    (:md/role :doc)
+    (:md/bytes 1196)
+    (:md/sha256 "13453abca3a08571f90cff381764a0e12d6004e2e8d5a06f35ebe8c9bef57e62"))
+
+  (instance :gov/DocumentationArtifact :md/doc-142
+    (:md/path "sim-loop/evidence/bench-128.md")
+    (:md/role :doc)
+    (:md/bytes 1200)
+    (:md/sha256 "7e52c6b58de66ffb467c18cc9820949868c9f1c9aa1347ab1a83915213325c90"))
+
+  (instance :gov/DocumentationArtifact :md/doc-143
+    (:md/path "sim-loop/evidence/bench-129.md")
+    (:md/role :doc)
+    (:md/bytes 1464)
+    (:md/sha256 "1ecc5e15881a108422511c36a5c8d226bdd930fc753ef23000b81075e1058f07"))
+
+  (instance :gov/DocumentationArtifact :md/doc-144
+    (:md/path "sim-loop/evidence/bench-13.md")
+    (:md/role :doc)
+    (:md/bytes 1071)
+    (:md/sha256 "7703111193cc9d68521fe93c22540d383a2927b8ade0bb629d00683b86e9622d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-145
+    (:md/path "sim-loop/evidence/bench-130.md")
+    (:md/role :doc)
+    (:md/bytes 1356)
+    (:md/sha256 "d870325783b1e6f55ce323b45cc3ea37bfc2466708fb9a057a7f9e6ef8375929"))
+
+  (instance :gov/DocumentationArtifact :md/doc-146
+    (:md/path "sim-loop/evidence/bench-131.md")
+    (:md/role :doc)
+    (:md/bytes 1721)
+    (:md/sha256 "06b2ca0322c32ec5caf112d6273a05045cb4a7cc4a642e8d6a6f72c28cff4470"))
+
+  (instance :gov/DocumentationArtifact :md/doc-147
+    (:md/path "sim-loop/evidence/bench-132.md")
+    (:md/role :doc)
+    (:md/bytes 1478)
+    (:md/sha256 "ddfb66f148e11fb196da274cd1b017f9dcaa7f46820fe9a46bd3cc9f1128768d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-148
+    (:md/path "sim-loop/evidence/bench-133.md")
+    (:md/role :doc)
+    (:md/bytes 1465)
+    (:md/sha256 "d69ec310465f4f57cd9bbd7fe16b64ba89a1910a27153a3a1e4770678dd09351"))
+
+  (instance :gov/DocumentationArtifact :md/doc-149
+    (:md/path "sim-loop/evidence/bench-134.md")
+    (:md/role :doc)
+    (:md/bytes 1543)
+    (:md/sha256 "1c546e7ba1765aa6782f84521ed6af53b0cce43879811a886006b6e02eac31e1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-150
+    (:md/path "sim-loop/evidence/bench-135.md")
+    (:md/role :doc)
+    (:md/bytes 1639)
+    (:md/sha256 "7f28fb450acc511f13092c7b3770a87cbd8cf4f64b3152ca89b24aa534ce27cc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-151
+    (:md/path "sim-loop/evidence/bench-136.md")
+    (:md/role :doc)
+    (:md/bytes 1565)
+    (:md/sha256 "596aa92ee268427707def892e61595acd9adc8d7b4fe1837c8d4e2e9cb6d8042"))
+
+  (instance :gov/DocumentationArtifact :md/doc-152
+    (:md/path "sim-loop/evidence/bench-137.md")
+    (:md/role :doc)
+    (:md/bytes 1581)
+    (:md/sha256 "8825ab27bf6aec15b77118569bda811876190581e51215ee888105d34d544ed8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-153
+    (:md/path "sim-loop/evidence/bench-138.md")
+    (:md/role :doc)
+    (:md/bytes 1495)
+    (:md/sha256 "a9c4e60c40b3792786577622c8edf7418246916c9c42fb2e6bae883d93990b1e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-154
+    (:md/path "sim-loop/evidence/bench-139.md")
+    (:md/role :doc)
+    (:md/bytes 1520)
+    (:md/sha256 "6a441609bfc299fccf44c438f686f2f39d106a9c73bf165883fd77f205b7a0be"))
+
+  (instance :gov/DocumentationArtifact :md/doc-155
+    (:md/path "sim-loop/evidence/bench-14.md")
+    (:md/role :doc)
+    (:md/bytes 1087)
+    (:md/sha256 "51a5a8f77074e556c78a18c98c7ad96fbcc1b26a79fb47aff60e26fe5c51a0a8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-156
+    (:md/path "sim-loop/evidence/bench-140.md")
+    (:md/role :doc)
+    (:md/bytes 1376)
+    (:md/sha256 "9e8b51474f604075f00126e16f0098b04b53c711828ce197f35562c5680e0578"))
+
+  (instance :gov/DocumentationArtifact :md/doc-157
+    (:md/path "sim-loop/evidence/bench-141.md")
+    (:md/role :doc)
+    (:md/bytes 1376)
+    (:md/sha256 "2e8c48a0780f383e54a14d2509ce53541041826bdc04778739aecd597500b8c7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-158
+    (:md/path "sim-loop/evidence/bench-142.md")
+    (:md/role :doc)
+    (:md/bytes 1339)
+    (:md/sha256 "d6b0bf8f0f3ffc4c29503af57d68b3a164fcc75cc271ba1e758787341ae829df"))
+
+  (instance :gov/DocumentationArtifact :md/doc-159
+    (:md/path "sim-loop/evidence/bench-143.md")
+    (:md/role :doc)
+    (:md/bytes 1443)
+    (:md/sha256 "b916fad5059dd9eaaf39281a1c11158120f9275bbeb4df0f85badd63a971d1f4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-160
+    (:md/path "sim-loop/evidence/bench-144.md")
+    (:md/role :doc)
+    (:md/bytes 1448)
+    (:md/sha256 "5fab868e1864fa944c9b24f8a646d0e16505a25478498e7506b08da34c322ea5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-161
+    (:md/path "sim-loop/evidence/bench-145.md")
+    (:md/role :doc)
+    (:md/bytes 1450)
+    (:md/sha256 "7f14688b0e8413ef90fa21b4ccc9a0b0309d806249f50ad33463ce3cea00f188"))
+
+  (instance :gov/DocumentationArtifact :md/doc-162
+    (:md/path "sim-loop/evidence/bench-146.md")
+    (:md/role :doc)
+    (:md/bytes 1484)
+    (:md/sha256 "9f9056b3b35bafdd1a693987edb63df98efe4ec98d7c5a75ec323422aaf1c669"))
+
+  (instance :gov/DocumentationArtifact :md/doc-163
+    (:md/path "sim-loop/evidence/bench-147.md")
+    (:md/role :doc)
+    (:md/bytes 2236)
+    (:md/sha256 "105afedc09028048d872f1d8e85d5a9e17144854b450ffc7c476cba0a41ef004"))
+
+  (instance :gov/DocumentationArtifact :md/doc-164
+    (:md/path "sim-loop/evidence/bench-148.md")
+    (:md/role :doc)
+    (:md/bytes 2209)
+    (:md/sha256 "1bef9e5ae7f1c5670d6457c7fd8fabd7cdaa592332eecbbcf943e708ecc68ec5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-165
+    (:md/path "sim-loop/evidence/bench-149.md")
+    (:md/role :doc)
+    (:md/bytes 2231)
+    (:md/sha256 "82225b370ce47e0804748db73d69160abbf4f5cbd64720eceb5791b3a3cd8217"))
+
+  (instance :gov/DocumentationArtifact :md/doc-166
+    (:md/path "sim-loop/evidence/bench-15.md")
+    (:md/role :doc)
+    (:md/bytes 865)
+    (:md/sha256 "011922d1d6ec046b626883da77c29b2be91e57a19cadae0411d194141cf4362b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-167
+    (:md/path "sim-loop/evidence/bench-150.md")
+    (:md/role :doc)
+    (:md/bytes 2270)
+    (:md/sha256 "475cd7e67ed83f2dd81885e572264364269acb8e0fa55030bf0d5922f67a991c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-168
+    (:md/path "sim-loop/evidence/bench-151.md")
+    (:md/role :doc)
+    (:md/bytes 2295)
+    (:md/sha256 "f796c21694cdfe030531aecf39181749f5f67671a25652a672fce984daefdd0f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-169
+    (:md/path "sim-loop/evidence/bench-152.md")
+    (:md/role :doc)
+    (:md/bytes 1986)
+    (:md/sha256 "50a7d027ed801fb668e2f191e205a8afc52384e499a5a10b0a8708ea3173d829"))
+
+  (instance :gov/DocumentationArtifact :md/doc-170
+    (:md/path "sim-loop/evidence/bench-153.md")
+    (:md/role :doc)
+    (:md/bytes 1023)
+    (:md/sha256 "eed3a49cf01731538653787cf9d21acb0770cbe179093e38fd400fbb6c933d04"))
+
+  (instance :gov/DocumentationArtifact :md/doc-171
+    (:md/path "sim-loop/evidence/bench-154.md")
+    (:md/role :doc)
+    (:md/bytes 1115)
+    (:md/sha256 "f207912de283c24288a31d59c7f08becd3c8a0576ecbb676a2e8c226646a47c7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-172
+    (:md/path "sim-loop/evidence/bench-155.md")
+    (:md/role :doc)
+    (:md/bytes 1544)
+    (:md/sha256 "cbf660438079f6c1897f0bfd4ccceef05a894841459f1163ff45101ba27c6a73"))
+
+  (instance :gov/DocumentationArtifact :md/doc-173
+    (:md/path "sim-loop/evidence/bench-156.md")
+    (:md/role :doc)
+    (:md/bytes 1482)
+    (:md/sha256 "270f9cb2bccc06cf1dcb074c551f426a042773577aabfc1da3b9cfe7c26dc94d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-174
+    (:md/path "sim-loop/evidence/bench-157.md")
+    (:md/role :doc)
+    (:md/bytes 1492)
+    (:md/sha256 "3b597f948dd008c2719e8dd387a221496e6c3858c3ee3fdd1337048085233472"))
+
+  (instance :gov/DocumentationArtifact :md/doc-175
+    (:md/path "sim-loop/evidence/bench-158.md")
+    (:md/role :doc)
+    (:md/bytes 1654)
+    (:md/sha256 "f88cb165a469c2b432860300c265882c58677fb73589032ab9f42df9d5883fe7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-176
+    (:md/path "sim-loop/evidence/bench-159.md")
+    (:md/role :doc)
+    (:md/bytes 1637)
+    (:md/sha256 "b42dff90d171d61ed3d504b9c1d6b12ab3aa58633c7bb5b50ae06cafe50930b6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-177
+    (:md/path "sim-loop/evidence/bench-16.md")
+    (:md/role :doc)
+    (:md/bytes 1061)
+    (:md/sha256 "7dc480904078a7ce642b322b104c720b8c52fcb125ba1eb228abd286dcbdb00e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-178
+    (:md/path "sim-loop/evidence/bench-160.md")
+    (:md/role :doc)
+    (:md/bytes 2364)
+    (:md/sha256 "b45976ab314d1002bb584e0e8af06fb0cd5685fd3e5a73f148b78a21f9acaf94"))
+
+  (instance :gov/DocumentationArtifact :md/doc-179
+    (:md/path "sim-loop/evidence/bench-161.md")
+    (:md/role :doc)
+    (:md/bytes 2129)
+    (:md/sha256 "05bbbd369bb6ebcfac50a0e8122fd469bda1b9009f123d90d893c4d6e4a7210d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-180
+    (:md/path "sim-loop/evidence/bench-162.md")
+    (:md/role :doc)
+    (:md/bytes 2127)
+    (:md/sha256 "14c10054bd4188e2e3bbd9728d57a9dc8bbeecd5ffcf8d73bf9fd2e457c8eef9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-181
+    (:md/path "sim-loop/evidence/bench-163.md")
+    (:md/role :doc)
+    (:md/bytes 2056)
+    (:md/sha256 "f519cf9762ecb5e93479e3d62e4288192d2cdbc49031e00703d9a586d6fc7629"))
+
+  (instance :gov/DocumentationArtifact :md/doc-182
+    (:md/path "sim-loop/evidence/bench-164.md")
+    (:md/role :doc)
+    (:md/bytes 2188)
+    (:md/sha256 "4e2eca8f3f465110a7423756931d20119904ac96ecbb668c9597e6f2826a8a32"))
+
+  (instance :gov/DocumentationArtifact :md/doc-183
+    (:md/path "sim-loop/evidence/bench-165.md")
+    (:md/role :doc)
+    (:md/bytes 2613)
+    (:md/sha256 "1ac6c5ade8d052d3aaa9c7612ce9e2c86966b04718e61670a2f497f6fe6cd4ee"))
+
+  (instance :gov/DocumentationArtifact :md/doc-184
+    (:md/path "sim-loop/evidence/bench-166.md")
+    (:md/role :doc)
+    (:md/bytes 2682)
+    (:md/sha256 "9e685c96632e85c89566c3d8b9537e7cd80785b3f067b03aeb12e2e3ae311c4a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-185
+    (:md/path "sim-loop/evidence/bench-167.md")
+    (:md/role :doc)
+    (:md/bytes 3357)
+    (:md/sha256 "5a1a163fe898bd97fa61f799fc022856b5fb0b66455809d9bcc85f7245d260d5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-186
+    (:md/path "sim-loop/evidence/bench-168.md")
+    (:md/role :doc)
+    (:md/bytes 3365)
+    (:md/sha256 "3738fb84dbb0968b46825aac705e4616ac7bb91d69f7858dfc92337ef3071bc8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-187
+    (:md/path "sim-loop/evidence/bench-169.md")
+    (:md/role :doc)
+    (:md/bytes 3447)
+    (:md/sha256 "d9fb882e9330451c5d3dc664fa2b72e638827cc514473cb194f1499fa2547893"))
+
+  (instance :gov/DocumentationArtifact :md/doc-188
+    (:md/path "sim-loop/evidence/bench-17.md")
+    (:md/role :doc)
+    (:md/bytes 1368)
+    (:md/sha256 "f4c4660ee6890a965b0bef33f4b16e5c640092fa4e5b195f390694be8740ee53"))
+
+  (instance :gov/DocumentationArtifact :md/doc-189
+    (:md/path "sim-loop/evidence/bench-170.md")
+    (:md/role :doc)
+    (:md/bytes 3491)
+    (:md/sha256 "2b31e3963b809164be9fa49a37f2cb885a9964e2a1909a5aac95647b6a5373df"))
+
+  (instance :gov/DocumentationArtifact :md/doc-190
+    (:md/path "sim-loop/evidence/bench-171.md")
+    (:md/role :doc)
+    (:md/bytes 3503)
+    (:md/sha256 "4e7802ee8f2b6af40dad7dd29da790b2818a56747ec58813de5eeb2a407326cf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-191
+    (:md/path "sim-loop/evidence/bench-172.md")
+    (:md/role :doc)
+    (:md/bytes 3555)
+    (:md/sha256 "7b52b247e24322e344c98117615fe479a7723852553677e3ebb38b7a3e8320b7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-192
+    (:md/path "sim-loop/evidence/bench-173.md")
+    (:md/role :doc)
+    (:md/bytes 3867)
+    (:md/sha256 "5f07ba113fdcbd7976b1793c6f9777227a27680a5c31bd1e95c7da42f1aacd1a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-193
+    (:md/path "sim-loop/evidence/bench-174.md")
+    (:md/role :doc)
+    (:md/bytes 3966)
+    (:md/sha256 "56e62edd28fc5f90c8e62571db02a4d9dc1e0f17274c5dee3d3235bddb936586"))
+
+  (instance :gov/DocumentationArtifact :md/doc-194
+    (:md/path "sim-loop/evidence/bench-175.md")
+    (:md/role :doc)
+    (:md/bytes 3882)
+    (:md/sha256 "cf162a5496c22ebbdbe7fa3f4f42024ca4246956cde6e9af3ca2b447de1b964a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-195
+    (:md/path "sim-loop/evidence/bench-176.md")
+    (:md/role :doc)
+    (:md/bytes 3907)
+    (:md/sha256 "1f938e7077694df0b91dfbda8a83834950d5a67c51c6f054af64c5a5c57be0e7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-196
+    (:md/path "sim-loop/evidence/bench-177.md")
+    (:md/role :doc)
+    (:md/bytes 3823)
+    (:md/sha256 "c16b15ed4a580c9bf74415f1cd66bb872fac0e480c77f038e1183bd0db4d3d8a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-197
+    (:md/path "sim-loop/evidence/bench-178.md")
+    (:md/role :doc)
+    (:md/bytes 3930)
+    (:md/sha256 "187cb425413d6f93d57c9c7f64560efd315af635803197e1e8c7ea801b584e47"))
+
+  (instance :gov/DocumentationArtifact :md/doc-198
+    (:md/path "sim-loop/evidence/bench-179.md")
+    (:md/role :doc)
+    (:md/bytes 3822)
+    (:md/sha256 "47cf68fe966244be9ab8322e46c444cef8f976c337fc996bd27cc6ea53c84409"))
+
+  (instance :gov/DocumentationArtifact :md/doc-199
+    (:md/path "sim-loop/evidence/bench-18.md")
+    (:md/role :doc)
+    (:md/bytes 1418)
+    (:md/sha256 "d349d5e1586d7a45a491840e1b36adb4eb8dafc4dbecd1c5d50cbaeb57003735"))
+
+  (instance :gov/DocumentationArtifact :md/doc-200
+    (:md/path "sim-loop/evidence/bench-181.md")
+    (:md/role :doc)
+    (:md/bytes 3743)
+    (:md/sha256 "51efcabf12b8878fd2c6d15beb57ae09f27b28398f08ef610b9c6ed5667ab745"))
+
+)
