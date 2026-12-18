@@ -16,3 +16,18 @@
 - `HermesProfile` (PK: `entityId`) — A Hermes agent profile configuration with its SOUL directive, cron job schedule, and activation state.
 - `SplitContract` (PK: `entityId`) — A governance contract governing the split between Giemon-specific and cross-cutting robotics concerns, with egress posture and execution mode.
 - `GiemonKaigoApplication` (PK: `entityId`) — An in-home-care application instance that binds a Giemon product model to a Kaigo governance wrapper and its associated Hermes profiles.
+
+## Domain-direct runtime (AWAI-4489)
+
+`runtime.mts` no longer admits governed actions on its own. Every action listed in
+`domain-bridge.mts` (`DOMAIN_ACTION_ROUTES`) carries a `domainRequest` and is decided, in both
+`VALIDATE_ONLY` and `VALIDATE_AND_EXECUTE`, by this repo's real `.cljk` domain code and governor:
+`domain-bridge.mts` runs `domain_bridge.cljk` on the kbb SCI engine (`KBB_HOME`, set by the
+`awai-ci-clj24` image) with `domain-bridge.nbb.edn` (no `:deps`, so nothing is downloaded) and a
+minimal child environment. A `deny` verdict, a missing `domainRequest`, or an unavailable engine
+refuses fail-closed; an `escalate` verdict is recorded as `escalated-human-review`. Receipts carry
+the verdict's domain, decision and sha256 digest. `domain-bridge.test.mts` asserts a permit case and
+governor refusals for every routed action (`domain-fixtures.mts`).
+
+Local run: `KBB_HOME=<kotoba-lang/kotoba checkout> pnpm run check` (the engine is resolved at
+`$KBB_HOME/../org-babashka-nbb/cli.js`, or set `KBB_ENGINE`).
