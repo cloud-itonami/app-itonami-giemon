@@ -1,0 +1,113 @@
+(ns kotoba.giemon.osdk.domain-bridge
+  "Domain-direct bridge for osdk/runtime.mts (AWAI-4489, codex:robotics-factory-warehouse-oac W1).
+
+  The OSDK runtime spawns this script on the kbb SCI engine, writes one JSON
+  request to stdin and reads one JSON verdict from stdout. Decisions are made by
+  the repo's own domain code: `kotoba.giemon.governor/arm-command-gate` over the
+  shipped `fixtures/giemon_arm6/giemon_arm6.edn` arm (joint limits + actuator
+  torque rating), the Kaigo action helpers with `kotoba.robotics/gate`, and the
+  `kotoba.giemon/products` registry. No rule is re-derived here.
+
+  Request:  {\"action\": <OSDK action api name>, \"request\": {...}, \"repoRoot\": path}
+  Verdict:  {\"domain\" .. \"decision\" \"permit\"|\"escalate\"|\"deny\" \"violations\" [..] \"facts\" {..}}"
+  (:require [kotoba.lang.edn :as edn]
+            [kotoba.robotics :as rob]
+            [kotoba.giemon :as giemon]
+            [kotoba.giemon.governor :as gov]))
+
+(def fs (js/require "fs"))
+(def path (js/require "path"))
+
+(defn- kw [s]
+  (when (some? s)
+    (let [t (str s)] (keyword (if (= ":" (subs t 0 1)) (subs t 1) t)))))
+
+(defn- kw-name [k] (if (keyword? k) (subs (str k) 1) (str k)))
+
+(def arm-fixtures
+  "The arms the runtime may command: only fixtures this repo ships."
+  {"giemon_arm6" ["fixtures" "giemon_arm6" "giemon_arm6.edn"]})
+
+(defn- unblob [v]
+  (if (string? v)
+    (try (let [parsed (edn/read-string v)] (if (coll? parsed) parsed v))
+         (catch :default _ v))
+    v))
+
+(defn- load-arm
+  "Same tx-data reconstitution the repo's arm_edn_test uses."
+  [repo-root arm-id]
+  (when-let [rel (arm-fixtures arm-id)]
+    (let [tx (edn/read-string (.readFileSync fs (apply (.-join path) repo-root rel) "utf8"))]
+      (into {} (map (fn [[k v]] [k (unblob v)])) (dissoc (first tx) :db/id)))))
+
+(def all-classes #{:none :low :medium :high :safety-critical})
+
+(defn- gate->verdict [domain g facts]
+  (let [d (:gate/decision g)]
+    {:domain domain
+     :decision (case d :permit "permit" :require-sign-off "escalate" "deny")
+     :violations (if (#{:permit :require-sign-off} d)
+                   []
+                   [{:rule (kw-name (or (:gate/reason g) d))
+                     :detail (pr-str (dissoc g :gate/decision))}])
+     :facts (merge facts {:gateDecision (kw-name d)})}))
+
+(defn- allowed-classes [req]
+  (if-let [a (:allowed-safety-classes req)] (set (map kw a)) all-classes))
+
+(defn- articulation-verdict [repo-root req]
+  (let [arm (load-arm repo-root (:arm req))]
+    (if-not arm
+      {:domain "kotoba.giemon.governor/arm-command-gate" :decision "deny"
+       :violations [{:rule "unknown-arm" :detail (str "no shipped arm fixture " (pr-str (:arm req)))}]}
+      (let [product (or (kw (:product req)) :otete)
+            action (gov/kaigo-action (str "osdk-" (:arm req)) "osdk-mission" product
+                                     (or (kw (:kind req)) :move)
+                                     :safety (kw (:safety req)))
+            actuators (when-let [a (:actuators req)]
+                        (mapv (fn [m] {:joint (:joint m) :cont-nm (:cont-nm m)}) a))
+            g (if actuators
+                (gov/arm-command-gate action arm (vec (:angles req)) (allowed-classes req) :actuators actuators)
+                (gov/arm-command-gate action arm (vec (:angles req)) (allowed-classes req)))]
+        (gate->verdict "kotoba.giemon.governor/arm-command-gate" g
+                       {:arm (:arm req) :joints (count (:arm/chain arm))})))))
+
+(defn- kaigo-verdict [req]
+  (let [product (kw (:product req))
+        alert (:alert req)
+        action (case alert
+                 "fall-detected" (gov/fall-detected-alert "osdk-alert" "osdk-mission")
+                 "chemical-dispense" (gov/chemical-dispense-alert "osdk-alert" "osdk-mission")
+                 (if (= "ops" (:application req))
+                   (gov/ops-action "osdk-action" "osdk-mission" product (kw (:kind req)) :safety (kw (:safety req)))
+                   (gov/kaigo-action "osdk-action" "osdk-mission" product (kw (:kind req)) :safety (kw (:safety req)))))]
+    (if (and (nil? alert) (nil? (giemon/product product)))
+      {:domain "kotoba.giemon/product" :decision "deny"
+       :violations [{:rule "unknown-product" :detail (pr-str (:product req))}]}
+      (gate->verdict "kotoba.robotics/gate (kotoba.giemon.governor)" (rob/gate action (allowed-classes req))
+                     {:product (:product req) :safety (some-> action :action/safety kw-name)}))))
+
+(defn- product-verdict [req]
+  (if-let [p (giemon/product (kw (:product req)))]
+    {:domain "kotoba.giemon/product" :decision "permit" :violations []
+     :facts {:product (:product req) :status (kw-name (:product/status p)) :kind (kw-name (:product/kind p))}}
+    {:domain "kotoba.giemon/product" :decision "deny"
+     :violations [{:rule "unknown-product" :detail (str (pr-str (:product req)) " is not in the Giemon product registry")}]}))
+
+(defn verdict [action repo-root raw-request]
+  (let [req (js->clj raw-request :keywordize-keys true)]
+    (case action
+      "validate-articulation-torque" (articulation-verdict repo-root req)
+      "sync-kaigo-governance" (kaigo-verdict req)
+      "promote-product-stage" (product-verdict req)
+      {:domain "none" :decision "deny"
+       :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
+
+(let [input (js/JSON.parse (.readFileSync fs 0 "utf8"))
+      out (try
+            (verdict (.-action input) (.-repoRoot input) (or (.-request input) #js {}))
+            (catch :default e
+              {:domain "error" :decision "deny"
+               :violations [{:rule "domain-exception" :detail (str (.-message e))}]}))]
+  (println (js/JSON.stringify (clj->js out))))

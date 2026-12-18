@@ -1,0 +1,51 @@
+// Domain requests for osdk/domain-bridge.test.mts (AWAI-4489 W1). Keys mirror the EDN keys the
+// giemon domain reads. The arm is the shipped fixtures/giemon_arm6 (j2 limit +/-2.2 rad, design
+// effort 40 N·m); nothing here restates a limit, the bridge reads it from the fixture.
+import type { ActionApiName } from "./constants.mts";
+
+const HOME = [0, 0.5, 0, 0, 0, 0];
+
+export const DOMAIN_PERMIT_CASES: Partial<Record<ActionApiName, unknown>> = {
+  "validate-articulation-torque": { arm: "giemon_arm6", angles: HOME, product: "otete", kind: "move", safety: "low" },
+  "sync-kaigo-governance": { product: "otete", kind: "move" },
+  "promote-product-stage": { product: "hitogata" },
+};
+
+export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ rule: string; request: unknown }>>> = {
+  "validate-articulation-torque": [
+    { rule: "joint-limit-violation", request: { arm: "giemon_arm6", angles: [0, 2.5, 0, 0, 0, 0], safety: "low" } },
+    { rule: "joint-limit-violation", request: { arm: "giemon_arm6", angles: [0, 0.5], safety: "low" } },
+    {
+      rule: "actuator-underrated",
+      request: {
+        arm: "giemon_arm6",
+        angles: HOME,
+        safety: "low",
+        actuators: [
+          { joint: "j1", "cont-nm": 40 },
+          { joint: "j2", "cont-nm": 10 },
+          { joint: "j3", "cont-nm": 40 },
+          { joint: "j4", "cont-nm": 20 },
+          { joint: "j5", "cont-nm": 10 },
+          { joint: "j6", "cont-nm": 8.3 },
+        ],
+      },
+    },
+    { rule: "unknown-arm", request: { arm: "giemon_arm99", angles: HOME, safety: "low" } },
+  ],
+  "sync-kaigo-governance": [
+    {
+      rule: "safety-class-not-allowed",
+      request: { product: "caterpillar", application: "ops", kind: "move", "allowed-safety-classes": ["low", "medium"] },
+    },
+    { rule: "not-an-action", request: { product: "otete", kind: "teleport" } },
+    { rule: "unknown-product", request: { product: "robo9", kind: "move" } },
+  ],
+  "promote-product-stage": [{ rule: "unknown-product", request: { product: "robo9" } }],
+};
+
+/** Requests the real governor routes to human sign-off (escalate, never auto-permit). */
+export const DOMAIN_ESCALATE_CASES: Partial<Record<ActionApiName, unknown>> = {
+  "validate-articulation-torque": { arm: "giemon_arm6", angles: HOME, safety: "safety-critical" },
+  "sync-kaigo-governance": { alert: "fall-detected" },
+};
