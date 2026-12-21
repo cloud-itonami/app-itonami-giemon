@@ -28,6 +28,9 @@ export const DOMAIN_ACTION_ROUTES = {
   "validate-articulation-torque": "kotoba.giemon.governor/arm-command-gate over fixtures/giemon_arm6",
   "sync-kaigo-governance": "kotoba.giemon.governor Kaigo/ops actions + kotoba.robotics/gate",
   "promote-product-stage": "kotoba.giemon/product registry",
+  "register-kodomo-unit": "kotoba.giemon/product child-companion registry (AWAI-4677)",
+  "validate-kodomo-command": "kotoba.giemon.kodomo/kodomo-command-gate over fixtures/giemon_ohanashi_head",
+  "record-guardian-decision": "kotoba.giemon.kodomo/kodomo-command-gate guardian receipt (AWAI-4677)",
 } as const;
 
 export const BRIDGE_SCRIPT = join(osdkDir, "domain_bridge.cljk");

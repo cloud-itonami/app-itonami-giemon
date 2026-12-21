@@ -2,5 +2,8 @@ export { activateHermesProfile } from './actions/activateHermesProfile.js';
 export { enforceSplitContract } from './actions/enforceSplitContract.js';
 export { promoteProductStage } from './actions/promoteProductStage.js';
 export { recordBenchmarkEvidence } from './actions/recordBenchmarkEvidence.js';
+export { recordGuardianDecision } from './actions/recordGuardianDecision.js';
+export { registerKodomoUnit } from './actions/registerKodomoUnit.js';
 export { syncKaigoGovernance } from './actions/syncKaigoGovernance.js';
 export { validateArticulationTorque } from './actions/validateArticulationTorque.js';
+export { validateKodomoCommand } from './actions/validateKodomoCommand.js';

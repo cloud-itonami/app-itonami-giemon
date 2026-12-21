@@ -34,10 +34,40 @@
     :product/length-mm 380
     :product/status :in-design
     :product/kaigo-role "自律見守り UGV"
-    :product/fixture "fixtures/giemon_caterpillar_facade/giemon_caterpillar_facade.edn"}})
+    :product/fixture "fixtures/giemon_caterpillar_facade/giemon_caterpillar_facade.edn"}
+   ;; Child-companion line (AWAI-4677): all three :in-design (ADR-2607062210).
+   :ohanashi
+   {:product/name "Giemon Ohanashi"
+    :product/kind :desktop-companion
+    :product/dof 9
+    :product/height-mm 280
+    :product/status :in-design
+    :product/reference :pollen-reachy-mini
+    :product/wave 1
+    :product/kodomo-role "卓上話し相手・読み聞かせ相棒"
+    :product/fixture "fixtures/giemon_ohanashi_head/giemon_ohanashi_head.edn"}
+   :tekuteku
+   {:product/name "Giemon Tekuteku"
+    :product/kind :biped-playmate
+    :product/dof 15
+    :product/height-mm 250
+    :product/max-mass-g 800
+    :product/status :in-design
+    :product/reference :pollen-microduck
+    :product/wave 2
+    :product/kodomo-role "二足歩行・くちばし遊び相棒"}
+   :issho
+   {:product/name "Giemon Issho"
+    :product/kind :mobile-bimanual-companion
+    :product/dof-range [11 23]
+    :product/phases [:issho-base :issho-ryoute]
+    :product/status :in-design
+    :product/reference :pollen-mini2-hoverboard-reachy2
+    :product/wave 3
+    :product/kodomo-role "移動・ソフト両腕お手伝い相棒"}})
 
 (defn product
-  "Look up a product by id (:otete / :hitogata / :caterpillar). nil if
+  "Look up a product by id (:otete / :hitogata / :caterpillar / :ohanashi / :tekuteku / :issho). nil if
   unknown."
   [id]
   (get products id))

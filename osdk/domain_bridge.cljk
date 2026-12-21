@@ -13,7 +13,8 @@
   (:require [kotoba.lang.edn :as edn]
             [kotoba.robotics :as rob]
             [kotoba.giemon :as giemon]
-            [kotoba.giemon.governor :as gov]))
+            [kotoba.giemon.governor :as gov]
+            [kotoba.giemon.kodomo :as kodomo]))
 
 (def fs (js/require "fs"))
 (def path (js/require "path"))
@@ -26,7 +27,8 @@
 
 (def arm-fixtures
   "The arms the runtime may command: only fixtures this repo ships."
-  {"giemon_arm6" ["fixtures" "giemon_arm6" "giemon_arm6.edn"]})
+  {"giemon_arm6" ["fixtures" "giemon_arm6" "giemon_arm6.edn"]
+   "giemon_ohanashi_head" ["fixtures" "giemon_ohanashi_head" "giemon_ohanashi_head.edn"]})
 
 (defn- unblob [v]
   (if (string? v)
@@ -88,6 +90,41 @@
       (gate->verdict "kotoba.robotics/gate (kotoba.giemon.governor)" (rob/gate action (allowed-classes req))
                      {:product (:product req) :safety (some-> action :action/safety kw-name)}))))
 
+
+(defn- kodomo-verdict [repo-root req]
+  (let [arm (load-arm repo-root (or (:arm req) "giemon_ohanashi_head"))]
+    (if-not arm
+      {:domain "kotoba.giemon.kodomo/kodomo-command-gate" :decision "deny"
+       :violations [{:rule "unknown-arm" :detail (str "no shipped arm fixture " (pr-str (:arm req)))}]}
+      (let [command {:product (kw (:product req))
+                     :angles (:angles req)
+                     :velocities (:velocities req)
+                     :torques (:torques req)
+                     :egress-permitted (:egress-permitted req)
+                     :camera-shutter (kw (:camera-shutter req))
+                     :mic-muted (:mic-muted req)
+                     :privacy-led (:privacy-led req)
+                     :pii-excluded (:pii-excluded req)
+                     :ranking-disabled (:ranking-disabled req)
+                     :addictive-streak-disabled (:addictive-streak-disabled req)
+                     :referral-bounty-disabled (:referral-bounty-disabled req)
+                     :guardian-approved (:guardian-approved req)}
+            result (kodomo/kodomo-command-gate arm command)]
+        (if (:allowed result)
+          {:domain "kotoba.giemon.kodomo/kodomo-command-gate" :decision "permit" :violations []
+           :facts {:product (:product req) :fallbackState (when (:fallback-state result) (kw-name (:fallback-state result))) :joints (count (:arm/chain arm))}}
+          {:domain "kotoba.giemon.kodomo/kodomo-command-gate" :decision "deny"
+           :violations (mapv (fn [r] {:rule (kw-name (:reason/kind r)) :detail (:reason/detail r)}) (:reasons result))
+           :facts {:product (:product req) :fallbackState "safe-sit"}})))))
+
+(defn- kodomo-unit-verdict [req]
+  (let [product (kw (:product req))]
+    (if (kodomo/child-product? product)
+      {:domain "kotoba.giemon/product" :decision "permit" :violations []
+       :facts {:product (:product req) :status (kw-name (:product/status (giemon/product product))) :kind (kw-name (:product/kind (giemon/product product)))}}
+      {:domain "kotoba.giemon/product" :decision "deny"
+       :violations [{:rule "unknown-child-product" :detail (str (pr-str (:product req)) " is not a registered child-companion product")}]})))
+
 (defn- product-verdict [req]
   (if-let [p (giemon/product (kw (:product req)))]
     {:domain "kotoba.giemon/product" :decision "permit" :violations []
@@ -101,6 +138,9 @@
       "validate-articulation-torque" (articulation-verdict repo-root req)
       "sync-kaigo-governance" (kaigo-verdict req)
       "promote-product-stage" (product-verdict req)
+      "validate-kodomo-command" (kodomo-verdict repo-root req)
+      "register-kodomo-unit" (kodomo-unit-verdict req)
+      "record-guardian-decision" (kodomo-verdict repo-root req)
       {:domain "none" :decision "deny"
        :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
 

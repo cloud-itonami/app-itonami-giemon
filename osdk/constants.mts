@@ -44,7 +44,10 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "SimulationBenchmark": "entityId",
   "HermesProfile": "entityId",
   "SplitContract": "entityId",
-  "GiemonKaigoApplication": "entityId"
+  "GiemonKaigoApplication": "entityId",
+  "KodomoCompanionUnit": "entityId",
+  "SafetyEnvelope": "entityId",
+  "GuardianDecision": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "promote-product-stage": {
@@ -69,6 +72,18 @@ export const ACTION_BINDINGS = {
   },
   "sync-kaigo-governance": {
     "objectType": "GiemonKaigoApplication",
+    "primaryKey": "entityId"
+  },
+  "register-kodomo-unit": {
+    "objectType": "KodomoCompanionUnit",
+    "primaryKey": "entityId"
+  },
+  "validate-kodomo-command": {
+    "objectType": "SafetyEnvelope",
+    "primaryKey": "entityId"
+  },
+  "record-guardian-decision": {
+    "objectType": "GuardianDecision",
     "primaryKey": "entityId"
   }
 } as const;

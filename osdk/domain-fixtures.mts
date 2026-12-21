@@ -9,6 +9,37 @@ export const DOMAIN_PERMIT_CASES: Partial<Record<ActionApiName, unknown>> = {
   "validate-articulation-torque": { arm: "giemon_arm6", angles: HOME, product: "otete", kind: "move", safety: "low" },
   "sync-kaigo-governance": { product: "otete", kind: "move" },
   "promote-product-stage": { product: "hitogata" },
+  "register-kodomo-unit": { product: "ohanashi" },
+  "validate-kodomo-command": {
+    arm: "giemon_ohanashi_head",
+    product: "ohanashi",
+    angles: [0, 0.1, 0, 0, 0, 0, 0, 0.2, 0.2],
+    velocities: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+    torques: [0.5, 0.3, 0.3, 0.2, 0.2, 0.2, 0.2, 0.05, 0.05],
+    "egress-permitted": false,
+    "camera-shutter": "closed",
+    "mic-muted": true,
+    "privacy-led": true,
+    "pii-excluded": true,
+    "ranking-disabled": true,
+    "addictive-streak-disabled": true,
+    "referral-bounty-disabled": true,
+    "guardian-approved": true,
+  },
+  "record-guardian-decision": {
+    arm: "giemon_ohanashi_head",
+    product: "ohanashi",
+    angles: [0, 0.1, 0, 0, 0, 0, 0, 0.2, 0.2],
+    "egress-permitted": false,
+    "camera-shutter": "closed",
+    "mic-muted": true,
+    "privacy-led": true,
+    "pii-excluded": true,
+    "ranking-disabled": true,
+    "addictive-streak-disabled": true,
+    "referral-bounty-disabled": true,
+    "guardian-approved": true,
+  },
 };
 
 export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ rule: string; request: unknown }>>> = {
@@ -42,6 +73,51 @@ export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ ru
     { rule: "unknown-product", request: { product: "robo9", kind: "move" } },
   ],
   "promote-product-stage": [{ rule: "unknown-product", request: { product: "robo9" } }],
+  "register-kodomo-unit": [{ rule: "unknown-child-product", request: { product: "robo9" } }],
+  "validate-kodomo-command": [
+    {
+      rule: "joint-limit-violation",
+      request: {
+        arm: "giemon_ohanashi_head", product: "ohanashi",
+        angles: [0, 1.0, 0, 0, 0, 0, 0, 0, 0],
+        "egress-permitted": false, "camera-shutter": "closed", "mic-muted": true,
+        "privacy-led": true, "pii-excluded": true, "ranking-disabled": true,
+        "addictive-streak-disabled": true, "referral-bounty-disabled": true, "guardian-approved": true,
+      },
+    },
+    {
+      rule: "egress-permitted",
+      request: {
+        arm: "giemon_ohanashi_head", product: "ohanashi",
+        angles: [0, 0.1, 0, 0, 0, 0, 0, 0.2, 0.2],
+        "egress-permitted": true, "camera-shutter": "closed", "mic-muted": true,
+        "privacy-led": true, "pii-excluded": true, "ranking-disabled": true,
+        "addictive-streak-disabled": true, "referral-bounty-disabled": true, "guardian-approved": true,
+      },
+    },
+    {
+      rule: "guardian-not-approved",
+      request: {
+        arm: "giemon_ohanashi_head", product: "ohanashi",
+        angles: [0, 0.1, 0, 0, 0, 0, 0, 0.2, 0.2],
+        "egress-permitted": false, "camera-shutter": "closed", "mic-muted": true,
+        "privacy-led": true, "pii-excluded": true, "ranking-disabled": true,
+        "addictive-streak-disabled": true, "referral-bounty-disabled": true, "guardian-approved": false,
+      },
+    },
+  ],
+  "record-guardian-decision": [
+    {
+      rule: "camera-shutter-not-closed",
+      request: {
+        arm: "giemon_ohanashi_head", product: "ohanashi",
+        angles: [0, 0.1, 0, 0, 0, 0, 0, 0.2, 0.2],
+        "egress-permitted": false, "camera-shutter": "open", "mic-muted": true,
+        "privacy-led": true, "pii-excluded": true, "ranking-disabled": true,
+        "addictive-streak-disabled": true, "referral-bounty-disabled": true, "guardian-approved": true,
+      },
+    },
+  ],
 };
 
 /** Requests the real governor routes to human sign-off (escalate, never auto-permit). */

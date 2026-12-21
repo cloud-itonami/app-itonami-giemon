@@ -3,8 +3,11 @@ export {
   enforceSplitContract,
   promoteProductStage,
   recordBenchmarkEvidence,
+  recordGuardianDecision,
+  registerKodomoUnit,
   syncKaigoGovernance,
   validateArticulationTorque,
+  validateKodomoCommand,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -16,8 +19,11 @@ export {
   GiemonKaigoApplication,
   GiemonProductModel,
   RepositoryAnchor,
+  GuardianDecision,
   HermesProfile,
+  KodomoCompanionUnit,
   SekaiShushuDomain,
+  SafetyEnvelope,
   SimulationBenchmark,
   SplitContract,
 } from './ontology/objects.js';
