@@ -560,3 +560,169 @@ export const actionSyncKaigoGovernance = defineCreateObjectAction({
     createdAt: reqTs(),
   },
 });
+
+// ---------------------------------------------------------------------------
+// Child-companion line (AWAI-4677): KodomoCompanionUnit / SafetyEnvelope /
+// GuardianDecision. Wave 1 is Giemon Ohanashi (9-DoF desktop companion);
+// all three units stay in-design in the .cljk product registry.
+// ---------------------------------------------------------------------------
+
+export const objKodomoCompanionUnit = defineObject({
+  apiName: "KodomoCompanionUnit",
+  displayName: "Kodomo Companion Unit",
+  pluralDisplayName: "Kodomo Companion Units",
+  description: "A Giemon child-companion robot unit (Ohanashi Wave 1, Tekuteku Wave 2, Issho Wave 3) registered in-design with its kodomo role and 9-DoF Wave 1 fixture path.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    productCode: str(),
+    kodomoRole: str(),
+    dofCount: int(),
+    fixturePath: str(),
+    isShipping: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSafetyEnvelope = defineObject({
+  apiName: "SafetyEnvelope",
+  displayName: "Safety Envelope",
+  pluralDisplayName: "Safety Envelopes",
+  description: "Child-safe joint/velocity/torque envelope for a kodomo command, decided fail-closed by kotoba.giemon.kodomo/kodomo-command-gate (angle-violations, pinch ceiling, privacy telemetry, AWAI-4546 guard).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    productCode: str(),
+    jointAngles: str(),
+    isWithinLimits: bool(),
+    fallbackState: str(),
+    validatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGuardianDecision = defineObject({
+  apiName: "GuardianDecision",
+  displayName: "Guardian Decision",
+  pluralDisplayName: "Guardian Decisions",
+  description: "Manimani Guardian VALIDATE_ONLY -> VALIDATE_AND_EXECUTE receipt for a kodomo skill: the execute payload must carry the digest issued by the matched validate step.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    skillName: str(),
+    guardianApproved: bool(),
+    decidedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkUnitHasEnvelope = defineLink({
+  apiName: "unitHasEnvelope",
+  one: {
+    object: objKodomoCompanionUnit,
+    metadata: { apiName: "safetyEnvelopes", displayName: "safetyEnvelopes", pluralDisplayName: "safetyEnvelopes", visibility: "NORMAL" },
+  },
+  toMany: {
+    object: objSafetyEnvelope,
+    metadata: { apiName: "companionUnit", displayName: "companionUnit", pluralDisplayName: "companionUnit", visibility: "NORMAL" },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkEnvelopeGuardedByGuardian = defineLink({
+  apiName: "envelopeGuardedByGuardian",
+  one: {
+    object: objSafetyEnvelope,
+    metadata: { apiName: "guardianDecisions", displayName: "guardianDecisions", pluralDisplayName: "guardianDecisions", visibility: "NORMAL" },
+  },
+  toMany: {
+    object: objGuardianDecision,
+    metadata: { apiName: "safetyEnvelope", displayName: "safetyEnvelope", pluralDisplayName: "safetyEnvelope", visibility: "NORMAL" },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const actionRegisterKodomoUnit = defineCreateObjectAction({
+  objectType: objKodomoCompanionUnit,
+  apiName: "register-kodomo-unit",
+  displayName: "Register Kodomo Unit",
+  description: "Register a child-companion unit (ohanashi/tekuteku/issho) in-design; shipping units are refused by the .cljk kodomo governor route.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    productCode: reqStr(),
+    kodomoRole: reqStr(),
+    dofCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKodomoCommand = defineCreateObjectAction({
+  objectType: objSafetyEnvelope,
+  apiName: "validate-kodomo-command",
+  displayName: "Validate Kodomo Command",
+  description: "Run the fail-closed child-safety governor (kodomo-command-gate) over a 9-DoF Ohanashi command: joint limits, velocity caps, pinch ceiling, privacy telemetry, AWAI-4546 guard, guardian receipt.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    productCode: reqStr(),
+    jointAngles: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordGuardianDecision = defineCreateObjectAction({
+  objectType: objGuardianDecision,
+  apiName: "record-guardian-decision",
+  displayName: "Record Guardian Decision",
+  description: "Record a Manimani Guardian decision for a kodomo skill; VALIDATE_AND_EXECUTE requires the matching VALIDATE_ONLY digest of the same payload.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    skillName: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});

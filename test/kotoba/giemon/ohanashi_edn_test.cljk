@@ -1,0 +1,98 @@
+(ns kotoba.giemon.ohanashi-edn-test
+  "Reads the actual giemon_ohanashi_head.edn fixture (tx-data with pr-str
+  blobs, same convention as giemon_arm6) and parity-checks the URDF oracle:
+  every URDF joint's name, parent, child, axis, origin, lower/upper/effort/
+  velocity limit and damping must equal the EDN :arm/chain entry."
+  (:require [kotoba.lang.edn :as edn]
+            [kotoba.io :as io]
+            [kotoba.test :refer [deftest is testing]]
+            [kotoba.giemon.arm :as arm]))
+
+(defn- unblob [v]
+  (if (string? v)
+    (try (let [parsed (edn/read-string v)] (if (coll? parsed) parsed v))
+         (catch Exception _ v))
+    v))
+
+(defn- reconstitute [tx-data]
+  (into {} (map (fn [[k v]] [k (unblob v)])) (dissoc (first tx-data) :db/id)))
+
+(def head
+  (reconstitute
+   (edn/read-string (slurp (io/file "fixtures" "giemon_ohanashi_head"
+                                     "giemon_ohanashi_head.edn")))))
+
+(def urdf-text
+  (slurp (io/file "fixtures" "giemon_ohanashi_head"
+                  "giemon_ohanashi_head.urdf")))
+
+(defn- urdf-joint-blocks [text]
+  (let [blocks (vec (re-seq #"(?s)<joint .*?</joint>" text))]
+    (into {} (for [b blocks]
+               (let [nm (second (re-find #"<joint name=.([^\" ]+)" b))]
+                 [nm b])))))
+
+(defn- attr [body k]
+  (when body
+    (second (re-find (re-pattern (str k "=\"([^\"]+)\"")) body))))
+
+(defn- vec3 [body tag]
+  (when body
+    (let [m (re-find (re-pattern (str "<" tag " xyz=\"([^\"]+)\"")) body)]
+      (when m (mapv (fn [x] (js/parseFloat x)) (re-seq #"-?[0-9.]+(?:[eE][+-]?[0-9]+)?" (second m)))))))
+
+(defn- link-of [body tag]
+  (when body
+    (second (re-find (re-pattern (str "<" tag " link=\"([^\"]+)\"")) body))))
+
+(deftest ohanashi-fixture-shape-test
+  (testing "9-DoF: 1 base rotation + 6 Stewart head + 2 ears"
+    (is (= "giemon_ohanashi_head" (:ohanashi/name head)))
+    (is (= 9 (:ohanashi/dof head)))
+    (is (= 9 (arm/joint-count head)))
+    (is (= ["base_rotation" "head_pitch" "head_roll" "head_yaw" "head_x" "head_y" "head_z" "ear_left" "ear_right"]
+           (mapv :joint/name (:arm/chain head)))))
+  (testing "base rotation is ±160° (±2.7925 rad)"
+    (let [j (first (:arm/chain head))]
+      (is (= -2.7925 (get-in j [:joint/limit :lower])))
+      (is (= 2.7925 (get-in j [:joint/limit :upper])))))
+  (testing "every joint declares child-safe limits, velocity caps and pinch-safe actuators"
+    (doseq [j (:arm/chain head)]
+      (is (some? (get-in j [:joint/limit :lower])))
+      (is (some? (get-in j [:joint/limit :upper])))
+      (is (some? (get-in j [:joint/limit :velocity])))
+      (is (some? (get-in j [:joint/limit :effort])))
+      (is (true? (get-in j [:joint/actuator :pinch-safe])))
+      (is (= (get-in j [:joint/limit :effort]) (get-in j [:joint/actuator :cont-nm])))))
+  (testing "hardware privacy peripherals are declared"
+    (let [p (str (:ohanashi/privacy head))]
+      (is (some? (re-find #"camera-physical-shutter" p)))
+      (is (some? (re-find #"mic-physical-mute" p)))
+      (is (some? (re-find #"hardwired-privacy-led" p)))
+      (is (some? (re-find #"lifepo4-battery" p))))))
+
+(deftest ohanashi-urdf-parity-test
+  (testing "URDF joint set equals the EDN chain (from_edn == parse_urdf)"
+    (let [blocks (urdf-joint-blocks urdf-text)]
+      (is (= (set (map :joint/name (:arm/chain head))) (set (keys blocks))))
+      (doseq [j (:arm/chain head)]
+        (let [body (get blocks (:joint/name j))]
+          (is (some? body) (str "URDF joint " (:joint/name j)))
+          (is (= (:joint/parent j) (link-of body "parent")))
+          (is (= (:joint/child j) (link-of body "child")))
+          (is (= (mapv double (:joint/axis j)) (vec3 body "axis")))
+          (is (= (mapv double (:joint/origin j)) (vec3 body "origin")))
+          (is (= (str (:lower (:joint/limit j))) (attr body "lower")))
+          (is (= (str (:upper (:joint/limit j))) (attr body "upper")))
+          (is (= (str (:effort (:joint/limit j))) (attr body "effort")))
+          (is (= (str (:velocity (:joint/limit j))) (attr body "velocity")))
+          (is (= (str (:joint/damping j)) (attr body "damping"))))))))
+
+(deftest ohanashi-checked-kinematics-test
+  (testing "in-limit angles pass checked forward kinematics; out-of-limit refused"
+    (let [zeros (vec (repeat 9 0.0))]
+      (is (empty? (arm/angle-violations head zeros)))
+      (is (some? (:poses (arm/checked-forward-kinematics head zeros)))))
+    (let [bad (assoc (vec (repeat 9 0.0)) 1 1.0)]
+      (is (seq (arm/angle-violations head bad)))
+      (is (some? (:refused (arm/checked-forward-kinematics head bad)))))))

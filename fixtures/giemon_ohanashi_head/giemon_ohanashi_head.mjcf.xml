@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!-- Giemon Ohanashi 9-DoF MuJoCo model fixture (AWAI-4677 Wave 1).
+     Source of truth is giemon_ohanashi_head.edn; URDF beside it is the
+     parity oracle. Joint ranges and actuator force caps below mirror the
+     EDN :joint/limit :lower/:upper and :joint/actuator :cont-nm / :peak-nm
+     entry-for-entry (force = peak for the ctrlrange cap is NOT used:
+     forcerange carries the pinch-safe continuous ceiling, ctrlrange the
+     peak). Intended for Sim2Real readiness on gad (/dev/kvm MuJoCo).
+     This file is a simulation fixture only; it grants no hardware authority. -->
+<mujoco model="giemon_ohanashi_head">
+  <compiler angle="radian" coordinate="local" inertiafromgeom="false"/>
+  <option timestep="0.002" gravity="0 0 -9.81"/>
+  <worldbody>
+    <body name="base_link" pos="0 0 0">
+      <inertial pos="0 0 0.03" mass="0.45" fullinertia="0.0012 0.0012 0.0012 0 0 0"/>
+      <joint name="base_rotation" type="hinge" axis="0 0 1" pos="0 0 0.05" range="-2.7925 2.7925" limited="true" damping="0.02"/>
+      <body name="base_link_rot" pos="0 0 0.05">
+        <inertial pos="0 0 0.03" mass="0.2" fullinertia="0.0006 0.0006 0.0006 0 0 0"/>
+        <joint name="head_pitch" type="hinge" axis="0 1 0" pos="0 0 0.06" range="-0.5236 0.5236" limited="true" damping="0.02"/>
+        <body name="link_pitch" pos="0 0 0.06">
+          <inertial pos="0 0 0.04" mass="0.35" fullinertia="0.001 0.001 0.0005 0 0 0"/>
+          <joint name="head_roll" type="hinge" axis="1 0 0" pos="0 0 0.04" range="-0.3491 0.3491" limited="true" damping="0.02"/>
+          <body name="link_roll" pos="0 0 0.04">
+            <inertial pos="0 0 0.03" mass="0.3" fullinertia="0.0009 0.0009 0.0004 0 0 0"/>
+            <joint name="head_yaw" type="hinge" axis="0 0 1" pos="0 0 0.03" range="-0.7854 0.7854" limited="true" damping="0.015"/>
+            <body name="link_yaw" pos="0 0 0.03">
+              <inertial pos="0 0 0.03" mass="0.28" fullinertia="0.0008 0.0008 0.0004 0 0 0"/>
+              <joint name="head_x" type="hinge" axis="0 1 0" pos="0 0 0.02" range="-0.2618 0.2618" limited="true" damping="0.015"/>
+              <body name="link_x" pos="0 0 0.02">
+                <inertial pos="0 0 0.02" mass="0.25" fullinertia="0.0007 0.0007 0.0003 0 0 0"/>
+                <joint name="head_y" type="hinge" axis="1 0 0" pos="0 0 0.02" range="-0.2618 0.2618" limited="true" damping="0.015"/>
+                <body name="link_y" pos="0 0 0.02">
+                  <inertial pos="0 0 0.02" mass="0.24" fullinertia="0.0006 0.0006 0.0003 0 0 0"/>
+                  <joint name="head_z" type="hinge" axis="0 0 1" pos="0 0 0.03" range="-0.1745 0.1745" limited="true" damping="0.01"/>
+                  <body name="head_link" pos="0 0 0.03">
+                    <inertial pos="0 0 0.05" mass="0.4" fullinertia="0.0012 0.0012 0.0008 0 0 0"/>
+                    <joint name="ear_left" type="hinge" axis="0 1 0" pos="0.06 0 0.08" range="-0.7854 0.7854" limited="true" damping="0.005"/>
+                    <body name="ear_left_link" pos="0.06 0 0.08">
+                      <inertial pos="0 0 0.03" mass="0.03" fullinertia="0.00002 0.00002 0.00001 0 0 0"/>
+                    </body>
+                    <joint name="ear_right" type="hinge" axis="0 1 0" pos="-0.06 0 0.08" range="-0.7854 0.7854" limited="true" damping="0.005"/>
+                    <body name="ear_right_link" pos="-0.06 0 0.08">
+                      <inertial pos="0 0 0.03" mass="0.03" fullinertia="0.00002 0.00002 0.00001 0 0 0"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="base_rotation" joint="base_rotation" ctrlrange="-2.4 2.4" forcerange="-1.2 1.2" gear="1"/>
+    <motor name="head_pitch" joint="head_pitch" ctrlrange="-1.6 1.6" forcerange="-0.8 0.8" gear="1"/>
+    <motor name="head_roll" joint="head_roll" ctrlrange="-1.6 1.6" forcerange="-0.8 0.8" gear="1"/>
+    <motor name="head_yaw" joint="head_yaw" ctrlrange="-1.2 1.2" forcerange="-0.6 0.6" gear="1"/>
+    <motor name="head_x" joint="head_x" ctrlrange="-1.2 1.2" forcerange="-0.6 0.6" gear="1"/>
+    <motor name="head_y" joint="head_y" ctrlrange="-1.2 1.2" forcerange="-0.6 0.6" gear="1"/>
+    <motor name="head_z" joint="head_z" ctrlrange="-1.0 1.0" forcerange="-0.5 0.5" gear="1"/>
+    <motor name="ear_left" joint="ear_left" ctrlrange="-0.3 0.3" forcerange="-0.15 0.15" gear="1"/>
+    <motor name="ear_right" joint="ear_right" ctrlrange="-0.3 0.3" forcerange="-0.15 0.15" gear="1"/>
+  </actuator>
+</mujoco>

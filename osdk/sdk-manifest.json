@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-giemon-v1",
   "ontologyApiName": "cloudItonamiAppItonamiGiemon",
-  "ontologySha256": "ac81350028b3d03bd1d25ad473a411476f2d3696c0d31dac4c9ee248fd74c1b3",
-  "ontologyMetadataSha256": "104e35f8ebefd25a1df4bc889b9838f9a628e757d6a87635a4d864f502458655",
-  "sdkTreeSha256": "fc716f288f8816ae2ee7b1432f49d789dedbc793ec645630d7ccbd67629ad332",
-  "fileCount": 22,
+  "ontologySha256": "a496689fc2a781a3afc5071b920393c0332695c7e05cfd62b5d6a10558b7e650",
+  "ontologyMetadataSha256": "c0338a4e4d7af1f524455a4484eca085c31d6d2d3e920e7b5443d1906c160261",
+  "sdkTreeSha256": "9f8265ba22cd2feecf0f59448826ce2b2358855e689146703d724175cb091af5",
+  "fileCount": 28,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,11 +12,11 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "72b2ff9cf718c2cad2ea3e2532a408b9ce187c10f368a627349f58768660b5d1"
+      "sha256": "1403d879072e4ad0b1ea26edba3232e4984e95abe1030b425f5c7aff813d824d"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "b9760546b4f9b4cbe00a10635ddd6f4122086420633e55af4d97591791dec4be"
+      "sha256": "659bf16f7c13f71fefaa07c6d88efba02eae5f35ce03abcfe684291e46f85e13"
     },
     {
       "path": "sdk/ontology/actions/activateHermesProfile.ts",
@@ -35,12 +35,24 @@
       "sha256": "8e623f777e528733b68b5a6080464f00e895b318de9894ecc58f6775fe745837"
     },
     {
+      "path": "sdk/ontology/actions/recordGuardianDecision.ts",
+      "sha256": "5f9ac273c4fccd1381b97cba15d9242b5512c9336f1dd56a85213cec15429b6c"
+    },
+    {
+      "path": "sdk/ontology/actions/registerKodomoUnit.ts",
+      "sha256": "9cc2f530da8ae339aa89fb1599f7974985bfee7f48db5aeb42844271f59d20ce"
+    },
+    {
       "path": "sdk/ontology/actions/syncKaigoGovernance.ts",
       "sha256": "f0ab2fb8141cfb74ff3231849d7bbfa424ed97100a6c3c7079194f034084b361"
     },
     {
       "path": "sdk/ontology/actions/validateArticulationTorque.ts",
       "sha256": "7079ebfed0117a2a68a76e453d053a7b39ebbad80744e9339ca3215e6f73fff6"
+    },
+    {
+      "path": "sdk/ontology/actions/validateKodomoCommand.ts",
+      "sha256": "63d7f5d723871c2ac9bcd0c8807fb31b4edef60df424c03d706c48f2ec350798"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -56,7 +68,7 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "548c129fe2b7ec60e26dea0546a2ff1ea95f1563c19798ecbf84af9194bf1977"
+      "sha256": "121a1661829212a89ba29903582c265e502302a08dd8754da3f57d180de99087"
     },
     {
       "path": "sdk/ontology/objects/ArticulationKinematics.ts",
@@ -71,12 +83,24 @@
       "sha256": "d89d021ceea933122fdf393806c6d2fc8a9193649559ea1036654b0360b9d61f"
     },
     {
+      "path": "sdk/ontology/objects/GuardianDecision.ts",
+      "sha256": "9427e8a766cd2d46fc1fd79f8274acb77364b2f7ff0e1937c2c5765b6922f24a"
+    },
+    {
       "path": "sdk/ontology/objects/HermesProfile.ts",
       "sha256": "da494a34237d736d5b9ee7eccf1c37be9a425bcf03fe434ed3c6246e3c29e3ad"
     },
     {
+      "path": "sdk/ontology/objects/KodomoCompanionUnit.ts",
+      "sha256": "39bb3b3785e41436ff6dfb7ef84c59e7cb6d1e05b796e78fe2faadebd1a2070e"
+    },
+    {
       "path": "sdk/ontology/objects/RepositoryAnchor.ts",
       "sha256": "b4ff43c00cbcfdfef9c877b92cc90b4372aebe1b53953b1461e2b6ba93a07cdf"
+    },
+    {
+      "path": "sdk/ontology/objects/SafetyEnvelope.ts",
+      "sha256": "66443c1a5be4580b4aebccc83963be78bfbcc2f2bd0c25bddb0d4b0ed49d44ee"
     },
     {
       "path": "sdk/ontology/objects/SekaiShushuDomain.ts",

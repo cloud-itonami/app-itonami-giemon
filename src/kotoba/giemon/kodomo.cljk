@@ -1,0 +1,174 @@
+(ns kotoba.giemon.kodomo
+  "Child-companion (kodomo) safety governor for the Giemon child-companion
+  line (Ohanashi / Tekuteku / Issho, AWAI-4677).
+
+  Pure, deterministic, fail-closed. No network, no I/O. `kodomo-command-gate`
+  is the single decision point any child-companion motion command must pass
+  before it may reach hardware, and it bridges directly to the real
+  `.cljk` governor from the OSDK runtime (`osdk/domain_bridge.cljk`).
+
+  Gate contract:
+  - Product must be a registered child-companion product
+    (:ohanashi / :tekuteku / :issho) and must not be :shipping-marked
+    without completed evidence (this fixture line is :in-design only).
+  - Joint angles must satisfy `kotoba.giemon.arm/angle-violations` against
+    the supplied `:arm/chain` spec; angular velocities, when present,
+    must not exceed each joint's declared :joint/limit :velocity cap.
+  - Requested torque, when present, must not exceed the pinch-safe ceiling
+    (:joint/limit :effort per joint, or the map-level :torque-ceiling-nm).
+  - Green-Cross privacy (ADR-2608130100): egress-permitted must be false
+    (egress-off default), the physical camera shutter and mic mute
+    telemetry must be present and closed, the hardwired privacy LED must
+    be present, and pii-excluded must be true.
+  - Non-comparative Wellbecoming guard (AWAI-4546): ranking-disabled,
+    addictive-streak-disabled and referral-bounty-disabled must all be
+    true. A comparative ranking, streak or referral payload fails closed.
+  - Manimani Guardian consent: guardian-approved must be true. Without a
+    guardian receipt the command is refused, never escalated silently.
+
+  Any violation, missing telemetry, or malformed input fails closed to
+  {:allowed false :fallback-state :safe-sit :reasons [...]}. An allowed
+  command returns {:allowed true :fallback-state nil :reasons [] ...}."
+  (:require [kotoba.giemon :as giemon]
+            [kotoba.giemon.arm :as arm]))
+
+(def child-products
+  "Registered child-companion product ids (AWAI-4677)."
+  #{:ohanashi :tekuteku :issho})
+
+(defn child-product?
+  "True when `id` is a registered child-companion product."
+  [id]
+  (contains? child-products id))
+
+(defn- reason
+  [kind & opts]
+  (let [m (apply hash-map opts)
+        d (get m :detail)]
+    (if d
+      {:reason/kind kind :reason/detail d}
+      {:reason/kind kind})))
+
+(defn- velocity-violations
+  "Angular-velocity-cap violations for `velocities` (one per chain joint,
+  rad/s) against each joint's :joint/limit :velocity. Missing velocities
+  (nil) are skipped by the caller; a present velocity without a declared
+  cap, a non-number, or a magnitude above the cap violates."
+  [chain velocities]
+  (keep-indexed
+    (fn [i joint]
+      (let [v (nth velocities i nil)
+            cap (get-in joint [:joint/limit :velocity])]
+        (when (some? v)
+          (cond
+            (not (number? v)) {:violation/kind :velocity-not-number
+                               :joint/name (:joint/name joint) :velocity v}
+            (nil? cap) {:violation/kind :velocity-cap-missing
+                        :joint/name (:joint/name joint) :velocity v}
+            (> (Math/abs v) cap) {:violation/kind :velocity-over-cap
+                                  :joint/name (:joint/name joint)
+                                  :velocity v :velocity/cap cap}))))
+    chain))
+
+(defn- torque-violations
+  "Pinch-ceiling violations for `torques` (one per chain joint, N·m)
+  against each joint's :joint/limit :effort. A present torque above the
+  ceiling, a non-number, or a missing ceiling violates."
+  [chain torques]
+  (keep-indexed
+    (fn [i joint]
+      (let [t (nth torques i nil)
+            ceiling (get-in joint [:joint/limit :effort])]
+        (when (some? t)
+          (cond
+            (not (number? t)) {:violation/kind :torque-not-number
+                               :joint/name (:joint/name joint) :torque t}
+            (nil? ceiling) {:violation/kind :torque-ceiling-missing
+                            :joint/name (:joint/name joint) :torque t}
+            (> (Math/abs t) ceiling) {:violation/kind :torque-over-pinch-ceiling
+                                     :joint/name (:joint/name joint)
+                                     :torque t :torque/ceiling-nm ceiling}))))
+    chain))
+
+(defn kodomo-command-gate
+  "Fail-closed child-safety gate for one motion command.
+
+  `spec` is the kinematic spec map (a `:arm/chain` map such as the parsed
+  giemon_ohanashi_head fixture, or nil when only policy checks apply).
+  `command` is a map with keys:
+    :product            product id keyword (:ohanashi/:tekuteku/:issho)
+    :angles             joint angles, one per chain joint (radians)
+    :velocities         optional angular velocities (rad/s), one per joint
+    :torques            optional requested torques (N·m), one per joint
+    :egress-permitted   must be false (Green-Cross egress-off default)
+    :camera-shutter     :closed when the physical shutter telemetry is up
+    :mic-muted          true when the physical mic mute telemetry is up
+    :privacy-led        true when the hardwired privacy LED telemetry is up
+    :pii-excluded       must be true
+    :ranking-disabled   must be true (AWAI-4546 non-comparative guard)
+    :addictive-streak-disabled must be true
+    :referral-bounty-disabled  must be true
+    :guardian-approved  must be true (Manimani Guardian consent receipt)
+
+  Returns {:allowed boolean :fallback-state :safe-sit-or-nil
+           :reasons [reason-map ...] :violations [...] :product id}.
+  On any violation the command is refused and :fallback-state is
+  :safe-sit. Missing telemetry is a violation, never a pass."
+  [spec command]
+  (let [product-id (:product command)
+        product (when product-id (giemon/product product-id))
+        chain (:arm/chain spec)
+        angles (:angles command)
+        angle-vs (when (and chain (some? angles))
+                   (arm/angle-violations spec angles))
+        vel-vs (when (and chain (some? (:velocities command)))
+                 (velocity-violations chain (:velocities command)))
+        tor-vs (when (and chain (some? (:torques command)))
+                 (torque-violations chain (:torques command)))
+        reasons (into [] (filter some?) [(when-not (child-product? product-id)
+                     (reason :unknown-child-product :detail (str (pr-str product-id))))
+                   (when (and product (= :shipping (:product/status product)))
+                     (reason :product-shipping-without-evidence :detail (str (name product-id) " is :shipping but the child line is :in-design only")))
+                   (when (and chain (nil? angles))
+                     (reason :angles-missing :detail "joint angles are required when a kinematic spec is supplied"))
+                   (when (seq angle-vs)
+                     (reason :joint-limit-violation :detail (str (count angle-vs) " joint-limit violation(s); first " (:joint/name (first angle-vs)))))
+                   (when (seq vel-vs)
+                     (reason :angular-velocity-over-cap :detail (str (count vel-vs) " velocity violation(s); first " (:joint/name (first vel-vs)))))
+                   (when (seq tor-vs)
+                     (reason :torque-over-pinch-ceiling :detail (str (count tor-vs) " torque violation(s); first " (:joint/name (first tor-vs)))))
+                   (when (not= false (:egress-permitted command))
+                     (reason :egress-permitted :detail "Green-Cross egress-off: egress-permitted must be false"))
+                   (when (not= :closed (:camera-shutter command))
+                     (reason :camera-shutter-not-closed :detail "physical camera shutter telemetry must be :closed"))
+                   (when (not= true (:mic-muted command))
+                     (reason :mic-not-muted :detail "physical mic mute telemetry must be true"))
+                   (when (not= true (:privacy-led command))
+                     (reason :privacy-led-missing :detail "hardwired privacy LED telemetry must be present"))
+                   (when (not= true (:pii-excluded command))
+                     (reason :pii-not-excluded :detail "pii-excluded must be true (ADR-0093)"))
+                   (when (not= true (:ranking-disabled command))
+                     (reason :comparative-ranking-enabled :detail "AWAI-4546: ranking must be disabled"))
+                   (when (not= true (:addictive-streak-disabled command))
+                     (reason :addictive-streak-enabled :detail "AWAI-4546: addictive streaks must be disabled"))
+                   (when (not= true (:referral-bounty-disabled command))
+                     (reason :referral-bounty-enabled :detail "AWAI-4546: referral bounties must be disabled"))
+                   (when (not= true (:guardian-approved command))
+                     (reason :guardian-not-approved :detail "Manimani Guardian consent receipt required"))])
+        violations (vec (concat angle-vs vel-vs tor-vs))]
+    (if (seq reasons)
+      {:allowed false
+       :fallback-state :safe-sit
+       :reasons reasons
+       :violations violations
+       :product product-id}
+      {:allowed true
+       :fallback-state nil
+       :reasons []
+       :violations []
+       :product product-id})))
+
+(defn safe-sit-command
+  "The canonical fail-closed fallback command: hold still, :safe-sit."
+  []
+  {:allowed false :fallback-state :safe-sit :reasons [] :violations []})

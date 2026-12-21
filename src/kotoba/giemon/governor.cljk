@@ -5,7 +5,8 @@
   Giemon-specific missions and actions into the safety classes
   `kotoba.robotics/gate` checks. See ADR-2605142300."
   (:require [kotoba.robotics :as rob]
-            [kotoba.giemon.arm :as arm]))
+            [kotoba.giemon.arm :as arm]
+            [kotoba.giemon.kodomo :as kodomo]))
 
 (def kaigo-roles
   "Per-product Kaigo application role and default action safety posture,
@@ -95,3 +96,23 @@
 
       :else
       (rob/gate action allowed-safety-classes))))
+
+;; ---------------------------------------------------------------------------
+;; Child-companion (kodomo) governor — AWAI-4677
+;;
+;; `kodomo-command-gate` (kotoba.giemon.kodomo/kodomo-command-gate) is
+;; re-exported here so the OSDK bridge and existing governor callers reach
+;; the child-safety gate through the same namespace that already owns
+;; `arm-command-gate`. The decision logic itself lives in
+;; kotoba.giemon.kodomo and is not duplicated here.
+;; ---------------------------------------------------------------------------
+
+(defn kodomo-command-gate
+  "Child-safety gate for one motion command on a child-companion product.
+  Delegates to kotoba.giemon.kodomo/kodomo-command-gate unchanged: joint
+  limits, angular-velocity caps, pinch-torque ceiling, Green-Cross privacy
+  telemetry (physical shutter/mute, hardwired LED, pii-excluded), the
+  AWAI-4546 non-comparative Wellbecoming guard, and the Manimani Guardian
+  consent receipt. Fails closed to :safe-sit on any violation."
+  [spec command]
+  (kodomo/kodomo-command-gate spec command))

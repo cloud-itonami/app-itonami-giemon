@@ -1,0 +1,137 @@
+(ns kotoba.giemon.kodomo-test
+  (:require [kotoba.test :refer [deftest is testing]]
+            [kotoba.giemon :as giemon]
+            [kotoba.giemon.arm :as arm]
+            [kotoba.giemon.kodomo :as kodomo]
+            [kotoba.giemon.governor :as gov]))
+
+(def ohanashi-spec
+  {:arm/chain
+   [{:joint/name "base_rotation" :joint/limit {:lower -2.7925 :upper 2.7925 :effort 1.2 :velocity 0.8} :joint/actuator {:cont-nm 1.2 :pinch-safe true}}
+    {:joint/name "head_pitch" :joint/limit {:lower -0.5236 :upper 0.5236 :effort 0.8 :velocity 0.6} :joint/actuator {:cont-nm 0.8 :pinch-safe true}}
+    {:joint/name "ear_left" :joint/limit {:lower -0.7854 :upper 0.7854 :effort 0.15 :velocity 0.8} :joint/actuator {:cont-nm 0.15 :pinch-safe true}}]})
+
+(def clean-command
+  {:product :ohanashi
+   :angles [0.0 0.1 0.2]
+   :velocities [0.1 0.1 0.1]
+   :torques [0.5 0.3 0.05]
+   :egress-permitted false
+   :camera-shutter :closed
+   :mic-muted true
+   :privacy-led true
+   :pii-excluded true
+   :ranking-disabled true
+   :addictive-streak-disabled true
+   :referral-bounty-disabled true
+   :guardian-approved true})
+
+(defn- kinds [result] (set (map (fn [r] (:reason/kind r)) (:reasons result))))
+
+(deftest child-products-test
+  (testing "the three child-companion products are registered and :in-design"
+    (is (= #{:ohanashi :tekuteku :issho} kodomo/child-products))
+    (doseq [id [:ohanashi :tekuteku :issho]]
+      (is (kodomo/child-product? id))
+      (is (= :in-design (:product/status (giemon/product id))))))
+  (testing "ohanashi registry entry matches AWAI-4677 Wave 1"
+    (let [p (giemon/product :ohanashi)]
+      (is (= "Giemon Ohanashi" (:product/name p)))
+      (is (= :desktop-companion (:product/kind p)))
+      (is (= 9 (:product/dof p)))
+      (is (= 280 (:product/height-mm p)))
+      (is (= :pollen-reachy-mini (:product/reference p)))
+      (is (= 1 (:product/wave p)))
+      (is (= "卓上話し相手・読み聞かせ相棒" (:product/kodomo-role p)))
+      (is (= "fixtures/giemon_ohanashi_head/giemon_ohanashi_head.edn" (:product/fixture p)))))
+  (testing "tekuteku registry entry matches AWAI-4677 Wave 2"
+    (let [p (giemon/product :tekuteku)]
+      (is (= :biped-playmate (:product/kind p)))
+      (is (= 15 (:product/dof p)))
+      (is (= 250 (:product/height-mm p)))
+      (is (= 800 (:product/max-mass-g p)))
+      (is (= :pollen-microduck (:product/reference p)))
+      (is (= 2 (:product/wave p)))))
+  (testing "issho registry entry matches AWAI-4677 Wave 3"
+    (let [p (giemon/product :issho)]
+      (is (= :mobile-bimanual-companion (:product/kind p)))
+      (is (= [11 23] (:product/dof-range p)))
+      (is (= [:issho-base :issho-ryoute] (:product/phases p)))
+      (is (= :pollen-mini2-hoverboard-reachy2 (:product/reference p)))
+      (is (= 3 (:product/wave p)))))
+  (testing "existing products are untouched"
+    (is (= :shipping (:product/status (giemon/product :otete))))
+    (is (= :in-design (:product/status (giemon/product :hitogata))))
+    (is (= :in-design (:product/status (giemon/product :caterpillar))))))
+
+(deftest kodomo-gate-allow-test
+  (testing "a clean in-limit command is allowed"
+    (let [r (kodomo/kodomo-command-gate ohanashi-spec clean-command)]
+      (is (true? (:allowed r)))
+      (is (nil? (:fallback-state r)))
+      (is (empty? (:reasons r)))))
+  (testing "the governor re-export delegates unchanged"
+    (is (= (kodomo/kodomo-command-gate ohanashi-spec clean-command)
+           (gov/kodomo-command-gate ohanashi-spec clean-command)))))
+
+(deftest kodomo-gate-joint-limit-test
+  (testing "out-of-range head/base/ear angle fails closed to :safe-sit"
+    (doseq [angles [[3.0 0.0 0.0] [0.0 0.6 0.0] [0.0 0.0 1.0] [0.0 0.0]]]
+      (let [r (kodomo/kodomo-command-gate ohanashi-spec (assoc clean-command :angles angles))]
+        (is (false? (:allowed r)))
+        (is (= :safe-sit (:fallback-state r)))
+        (is (contains? (kinds r) :joint-limit-violation))))))
+
+(deftest kodomo-gate-velocity-and-torque-test
+  (testing "over-cap angular velocity fails closed"
+    (let [r (kodomo/kodomo-command-gate ohanashi-spec (assoc clean-command :velocities [0.1 2.0 0.1]))]
+      (is (false? (:allowed r)))
+      (is (= :safe-sit (:fallback-state r)))
+      (is (contains? (kinds r) :angular-velocity-over-cap))))
+  (testing "over-pinch-ceiling torque fails closed"
+    (let [r (kodomo/kodomo-command-gate ohanashi-spec (assoc clean-command :torques [3.0 0.3 0.05]))]
+      (is (false? (:allowed r)))
+      (is (= :safe-sit (:fallback-state r)))
+      (is (contains? (kinds r) :torque-over-pinch-ceiling)))))
+
+(deftest kodomo-gate-egress-test
+  (testing "external egress without guardian owner-gate fails closed"
+    (let [r (kodomo/kodomo-command-gate ohanashi-spec (assoc clean-command :egress-permitted true))]
+      (is (false? (:allowed r)))
+      (is (= :safe-sit (:fallback-state r)))
+      (is (contains? (kinds r) :egress-permitted)))))
+
+(deftest kodomo-gate-privacy-telemetry-test
+  (testing "missing physical shutter / sensor telemetry dropout fails closed to :safe-sit"
+    (doseq [pair [[{:camera-shutter :open} :camera-shutter-not-closed]
+                   [{:camera-shutter nil} :camera-shutter-not-closed]
+                   [{:mic-muted false} :mic-not-muted]
+                   [{:privacy-led nil} :privacy-led-missing]
+                   [{:pii-excluded false} :pii-not-excluded]]]
+      (let [patch (nth pair 0) kind (nth pair 1)
+            r (kodomo/kodomo-command-gate ohanashi-spec (merge clean-command patch))]
+        (is (false? (:allowed r)))
+        (is (= :safe-sit (:fallback-state r)))
+        (is (contains? (kinds r) kind))))))
+
+(deftest kodomo-gate-wellbecoming-test
+  (testing "comparative ranking / addictive streak / referral bounty fail closed (AWAI-4546)"
+    (doseq [pair [[{:ranking-disabled false} :comparative-ranking-enabled]
+                   [{:addictive-streak-disabled false} :addictive-streak-enabled]
+                   [{:referral-bounty-disabled false} :referral-bounty-enabled]]]
+      (let [patch (nth pair 0) kind (nth pair 1)
+            r (kodomo/kodomo-command-gate ohanashi-spec (merge clean-command patch))]
+        (is (false? (:allowed r)))
+        (is (= :safe-sit (:fallback-state r)))
+        (is (contains? (kinds r) kind))))))
+
+(deftest kodomo-gate-guardian-test
+  (testing "unapproved guardian skill fails closed"
+    (let [r (kodomo/kodomo-command-gate ohanashi-spec (assoc clean-command :guardian-approved false))]
+      (is (false? (:allowed r)))
+      (is (= :safe-sit (:fallback-state r)))
+      (is (contains? (kinds r) :guardian-not-approved))))
+  (testing "unknown or non-child product fails closed"
+    (let [r (kodomo/kodomo-command-gate ohanashi-spec (assoc clean-command :product :otete))]
+      (is (false? (:allowed r)))
+      (is (contains? (kinds r) :unknown-child-product)))))
