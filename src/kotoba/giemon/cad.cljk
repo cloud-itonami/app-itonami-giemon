@@ -1,0 +1,155 @@
+(ns kotoba.giemon.cad
+  "AWAI-4681 Wave1 Ohanashi parametric CAD. Pure portable cljk, zero IO. Mirrors kami.cad, kotoba.step, kotoba.fabbers.stl, kotoba.scad contracts. Cross-parity vs giemon_ohanashi_head PR36 and giemon_ohanashi_carrier_pcb PR37. Fabrication stays requires-owner.")
+(defn- kw-name [k] (if (keyword? k) (name k) (str k)))
+(defn- finite? [n] (and (number? n) (let [d (double n)] (and (not (js/isNaN d)) (< (js/Math.abs d) 1.0e308)))))
+(defn- sub3 [a b] (mapv - a b))
+(defn- cross3 [[ax ay az] [bx by bz]] [(- (* ay bz) (* az by)) (- (* az bx) (* ax bz)) (- (* ay bx) (* az by))])
+(defn- norm3 [v] (js/Math.sqrt (reduce + (map #(* % %) v))))
+(defn solid [vertices faces] {:cad/kind :solid :solid/vertices (mapv vec vertices) :solid/faces (mapv vec faces)})
+(defn solid-edges [s] (let [cnt (atom {})] (doseq [f (:solid/faces s) ab (map vector f (concat (rest f) [(first f)]))] (let [e (vec (sort ab))] (swap! cnt update-in [e] (fnil inc 0)))) @cnt))
+(defn watertight-solid? [s] (let [vs (:solid/vertices s) fs (:solid/faces s)] (boolean (and (seq vs) (seq fs) (every? (fn [v] (and (= 3 (count v)) (every? finite? v))) vs) (every? (fn [f] (and (>= (count f) 3) (every? (fn [i] (and (integer? i) (<= 0 i (dec (count vs))))) f))) fs) (every? #(= 2 %) (vals (solid-edges s)))))))
+(defn extrude-polygon [points direction]
+  (when (or (< (count points) 3) (not= (count points) (count (distinct points)))) (throw (js/Error. "extrusion needs three distinct polygon points")))
+  (when (every? zero? direction) (throw (js/Error. "direction cannot be zero")))
+  (let [n (count points) top (mapv (fn [p] (vec (map + p direction))) points) bottom (vec (reverse (range n))) top-face (vec (range n (* 2 n))) sides (mapv (fn [i] (let [j (mod (inc i) n)] [i j (+ n j) (+ n i)])) (range n)) result (solid (into (vec points) top) (vec (concat [bottom top-face] sides)))]
+    (when-not (watertight-solid? result) (throw (js/Error. "extrusion produced invalid topology")))
+    result))
+(defn revolve [profile sectors]
+  (when (or (< (count profile) 2) (not (integer? sectors)) (< sectors 3)) (throw (js/Error. "revolve needs profile 2+ sectors 3+")))
+  (doseq [p profile] (when-not (and (= 3 (count p)) (every? finite? p) (zero? (second p)) (>= (first p) 0)) (throw (js/Error. "profile must lie in XZ plane y=0 x>=0"))))
+  (let [two-pi (* 2.0 3.141592653589793) thetas (mapv #(/ (* two-pi %) sectors) (range sectors)) apex? (fn [p] (zero? (first p)))
+        alloc (loop [i 0 nxt 0 acc {}] (if (= i (count profile)) acc (if (apex? (nth profile i)) (recur (inc i) (inc nxt) (assoc acc i {:apex nxt})) (recur (inc i) (+ nxt sectors) (assoc acc i {:ring nxt})))))
+        total-v (reduce (fn [c ea] (+ c (if (:apex (second ea)) 1 sectors))) 0 alloc)
+        vertices (vec (reduce (fn [v ip] (let [i (first ip) p (second ip) x (first p) z (nth p 2)] (if (apex? p) (assoc v (:apex (alloc i)) [0.0 0.0 (double z)]) (reduce (fn [vv si] (let [t (nth thetas si)] (assoc vv (+ (:ring (alloc i)) si) [(* x (js/Math.cos t)) (* x (js/Math.sin t)) (double z)]))) v (range sectors))))) (vec (repeat total-v nil)) (map-indexed vector profile)))
+        vidx (fn [i si] (let [a (alloc i)] (if (:apex a) (:apex a) (+ (:ring a) (mod si sectors)))))
+        n (count profile)
+        side-faces (mapcat (fn [ij] (let [i (first ij) j (second ij)] (cond (apex? (nth profile i)) (mapv (fn [si] [(vidx i 0) (vidx j si) (vidx j (inc si))]) (range sectors)) (apex? (nth profile j)) (mapv (fn [si] [(vidx i si) (vidx j 0) (vidx i (inc si))]) (range sectors)) :else (mapv (fn [si] [(vidx i si) (vidx j si) (vidx j (inc si)) (vidx i (inc si))]) (range sectors))))) (map vector (range n) (rest (range n))))
+        cap-faces (mapcat (fn [pair] (let [i (first pair) fwd? (second pair)] (when-not (apex? (nth profile i)) (let [fan (fn [si] (if fwd? [(vidx i 0) (vidx i si) (vidx i (inc si))] [(vidx i 0) (vidx i (inc si)) (vidx i si)]))] (mapv fan (range 1 (dec sectors))))))) [[0 true] [(dec n) false]])
+        result (solid vertices (vec (concat side-faces cap-faces)))]
+    (when-not (watertight-solid? result) (throw (js/Error. "revolve produced invalid topology")))
+    result))
+(defn extrude-polygon-with-holes [points holes direction]
+  (when (every? zero? direction) (throw (js/Error. "direction cannot be zero")))
+  (when (not= 1 (count holes)) (throw (js/Error. "exactly one hole supported")))
+  (let [hole (vec (first holes)) n (count points)]
+    (when (not= n (count hole)) (throw (js/Error. "hole loop must match outer count")))
+    (let [j (fn [i] (mod (inc i) n)) ib (fn [i] (+ (* 2 n) i)) itf (fn [i] (+ (* 3 n) i))
+          top-tris (mapv (fn [i] (let [ji (j i)] [[(+ n i) (+ n ji) (itf i)] [(+ n ji) (itf ji) (itf i)]])) (range n))
+          bottom-tris (mapv (fn [t] (mapv #(nth t %) [2 1 0])) (mapcat identity (mapv (fn [i] (let [ji (j i)] [[i ji (ib i)] [ji (ib ji) (ib i)]])) (range n))))
+          sides (mapv (fn [i] (let [ji (j i)] [i ji (+ n ji) (+ n i)])) (range n))
+          hole-walls (mapv (fn [i] (let [ji (j i)] [(itf i) (itf ji) (ib ji) (ib i)])) (range n))
+          vertices (-> (vec points) (into (mapv (fn [p] (vec (map + p direction))) points)) (into hole) (into (mapv (fn [p] (vec (map + p direction))) hole)))
+          result (solid vertices (vec (concat (mapcat identity top-tris) bottom-tris sides hole-walls)))]
+      (when-not (watertight-solid? result) (throw (js/Error. "extrusion with hole invalid topology")))
+      result)))
+(defn solid-mesh [s]
+  (when-not (watertight-solid? s) (throw (js/Error. "cannot mesh non-watertight solid")))
+  (let [tris (mapcat (fn [f] (map (fn [k] [(first f) (nth f k) (nth f (inc k))]) (range 1 (dec (count f))))) (:solid/faces s))]
+    {:positions (:solid/vertices s) :indices (vec (mapcat identity tris))}))
+(defn solid-volume [s]
+  (let [m (solid-mesh s) pos (:positions m) triple (fn [a b c] (+ (* (nth a 0) (- (* (nth b 1) (nth c 2)) (* (nth b 2) (nth c 1)))) (* (nth a 1) (- (* (nth b 2) (nth c 0)) (* (nth b 0) (nth c 2)))) (* (nth a 2) (- (* (nth b 0) (nth c 1)) (* (nth b 1) (nth c 0))))))]
+    (js/Math.abs (/ (reduce + (map (fn [t] (triple (nth pos (nth t 0)) (nth pos (nth t 1)) (nth pos (nth t 2)))) (partition 3 (:indices m)))) 6.0))))
+(defn solid-mass-properties [s]
+  (when-not (watertight-solid? s) (throw (js/Error. "needs watertight solid")))
+  (let [m (solid-mesh s) pos (:positions m)
+        step (fn [st t] (let [a (nth pos (nth t 0)) b (nth pos (nth t 1)) c (nth pos (nth t 2)) det (+ (* (nth a 0) (- (* (nth b 1) (nth c 2)) (* (nth b 2) (nth c 1)))) (* (nth a 1) (- (* (nth b 2) (nth c 0)) (* (nth b 0) (nth c 2)))) (* (nth a 2) (- (* (nth b 0) (nth c 1)) (* (nth b 1) (nth c 0))))) vt (/ det 6.0) sa (mapv (fn [k] (+ (nth a k) (nth b k) (nth c k))) (range 3))] [(+ (nth st 0) vt) (+ (nth st 1) (* vt (nth sa 0) 0.25)) (+ (nth st 2) (* vt (nth sa 1) 0.25)) (+ (nth st 3) (* vt (nth sa 2) 0.25))]))
+        raw (reduce step [0.0 0.0 0.0 0.0] (partition 3 (:indices m))) sgn (if (neg? (nth raw 0)) -1.0 1.0) v (* sgn (nth raw 0))]
+    (when-not (pos? v) (throw (js/Error. "zero-volume solid")))
+    {:volume (double v) :centroid (mapv (fn [k] (/ (* sgn (nth raw (inc k))) v)) (range 3))}))
+(defn solid-bounds [s] (let [vs (:solid/vertices s)] {:min (mapv (fn [k] (apply min (map #(nth % k) vs))) (range 3)) :max (mapv (fn [k] (apply max (map #(nth % k) vs))) (range 3))}))
+(defn surface-area [s] (let [m (solid-mesh s) pos (:positions m)] (reduce + 0.0 (map (fn [t] (let [a (nth pos (nth t 0)) b (nth pos (nth t 1)) c (nth pos (nth t 2))] (* 0.5 (norm3 (cross3 (sub3 b a) (sub3 c a)))))) (partition 3 (:indices m))))))
+(defn translate-solid [s delta] (when-not (watertight-solid? s) (throw (js/Error. "needs watertight"))) (update s :solid/vertices (fn [vs] (mapv (fn [p] (mapv + p delta)) vs))))
+(defn regular-polygon [cx cy z radius n rot] (mapv (fn [i] (let [t (+ rot (* (/ (* 2.0 3.141592653589793) n) i))] [(+ cx (* radius (js/Math.cos t))) (+ cy (* radius (js/Math.sin t))) z])) (range n)))
+(defn rect-polygon [x0 y0 z x1 y1] [[x0 y0 z] [x1 y0 z] [x1 y1 z] [x0 y1 z]])
+(defn- fmt [x] (str (double x)))
+(defn emit-ascii-stl [s nm]
+  (let [m (solid-mesh s) pos (:positions m) tris (partition 3 (:indices m))
+        facet (fn [t] (let [p0 (nth pos (nth t 0)) p1 (nth pos (nth t 1)) p2 (nth pos (nth t 2)) u (sub3 p1 p0) v (sub3 p2 p0) nr (cross3 u v) ln (norm3 nr) nn (if (pos? ln) (mapv #(/ % ln) nr) [0.0 0.0 0.0])]
+                        (str "  facet normal " (fmt (nth nn 0)) " " (fmt (nth nn 1)) " " (fmt (nth nn 2)) "\n    outer loop\n      vertex " (fmt (nth p0 0)) " " (fmt (nth p0 1)) " " (fmt (nth p0 2)) "\n      vertex " (fmt (nth p1 0)) " " (fmt (nth p1 1)) " " (fmt (nth p1 2)) "\n      vertex " (fmt (nth p2 0)) " " (fmt (nth p2 1)) " " (fmt (nth p2 2)) "\n    endloop\n  endfacet\n")))]
+    (str "solid " nm "\n" (apply str (map facet tris)) "endsolid " nm "\n")))
+(defn- parse-nums [s] (mapv (fn [x] (js/parseFloat x)) (re-seq #"-?[0-9.]+(?:[eE][+-]?[0-9]+)?" (str s))))
+(defn inspect-ascii-stl [text]
+  (let [problems (atom [])]
+    (when-not (and text (re-find #"(?im)^\s*solid\b" text)) (swap! problems conj "missing-solid"))
+    (when-not (and text (re-find #"(?im)^\s*endsolid\b" text)) (swap! problems conj "missing-endsolid"))
+    (let [normals (mapv parse-nums (re-seq #"(?i)facet\s+normal\s+([^\n]+)" (str text)))
+          verts (mapv parse-nums (re-seq #"(?i)vertex\s+([^\n]+)" (str text)))
+          tris (partition 3 verts)
+          area (reduce + 0.0 (map (fn [t] (let [a (nth t 0) b (nth t 1) c (nth t 2)] (if (and a b c) (* 0.5 (norm3 (cross3 (sub3 b a) (sub3 c a)))) 0.0))) tris))
+          finite-ok (every? (fn [v] (every? finite? v)) (concat normals verts))
+          edge-count (atom {})]
+      (when-not finite-ok (swap! problems conj "non-finite"))
+      (when-not (= (count verts) (* 3 (count normals))) (swap! problems conj "facet-arity"))
+      (when-not (pos? area) (swap! problems conj "non-positive-area"))
+      (doseq [t tris] (let [a (nth t 0) b (nth t 1) c (nth t 2)] (when (and a b c) (doseq [pq [[a b] [b c] [c a]]] (let [ek (vec (sort [(mapv (fn [x] (js/Math.round (* x 1000000))) (nth pq 0)) (mapv (fn [x] (js/Math.round (* x 1000000))) (nth pq 1))]))] (swap! edge-count update-in [ek] (fnil inc 0)))))))
+      (let [wt (boolean (and (seq @edge-count) (every? #(= 2 %) (vals @edge-count))))]
+        (when-not wt (swap! problems conj "non-watertight"))
+        {:valid? (empty? @problems) :problems @problems :facet-count (count normals) :vertex-count (count verts) :surface-area (double area) :bounds (when (seq verts) {:min (mapv (fn [k] (apply min (map #(nth % k) verts))) (range 3)) :max (mapv (fn [k] (apply max (map #(nth % k) verts))) (range 3))}) :watertight? wt :finite? (boolean finite-ok)}))))
+(defn emit-step [parts]
+  (let [sorted (vec (sort-by (fn [p] (kw-name (:part/id p))) parts)) ents (atom []) nid (atom 1) nxt (fn [] (let [v @nid] (swap! nid inc) v))]
+    (doseq [p sorted] (let [mn (:min (:bounds p)) mx (:max (:bounds p)) p1 (nxt) p2 (nxt) p3 (nxt) p4 (nxt) p5 (nxt) p6 (nxt)]
+      (swap! ents conj (str "#" p1 " = CARTESIAN_POINT('', (" (fmt (nth mn 0)) ", " (fmt (nth mn 1)) ", " (fmt (nth mn 2)) "));"))
+      (swap! ents conj (str "#" p2 " = CARTESIAN_POINT('', (" (fmt (nth mx 0)) ", " (fmt (nth mx 1)) ", " (fmt (nth mx 2)) "));"))
+      (swap! ents conj (str "#" p3 " = DIRECTION('', (0., 0., 1.));"))
+      (swap! ents conj (str "#" p4 " = AXIS2_PLACEMENT_3D('', #" p1 ", #" p3 ");"))
+      (swap! ents conj (str "#" p5 " = PRODUCT('" (kw-name (:part/id p)) "', '', $, $);"))
+      (swap! ents conj (str "#" p6 " = SHAPE_DEFINITION_REPRESENTATION('', #" p5 ", #" p4 ");"))))
+    (str "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('giemon_ohanashi_cad'), '2;1');\nFILE_NAME('giemon_ohanashi_cad.step', '', ('kotoba.giemon.cad'), ('kotoba-lang'), 'AWAI-4681', '', '');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n" (apply str (interpose "\n" @ents)) "\nENDSEC;\nEND-ISO-10303-21;\n")))
+(defn validate-step [text]
+  (let [problems (atom [])]
+    (doseq [rq ["ISO-10303-21;" "HEADER;" "DATA;" "ENDSEC;" "END-ISO-10303-21;"]] (when-not (and text (.includes text rq)) (swap! problems conj (str "missing-" rq))))
+    (let [defs (set (map (fn [m] (js/parseInt (nth m 1))) (re-seq #"#([0-9]+)\s*=" (str text)))) refs (set (map (fn [m] (js/parseInt (nth m 1))) (re-seq #"#([0-9]+)" (str text))))]
+      (doseq [rf refs] (when-not (contains? defs rf) (swap! problems conj (str "unresolved-" rf))))
+      {:valid? (empty? @problems) :problems @problems :defined-count (count defs)})))
+(defn emit-scad [shroud height]
+  (let [fillet (double (or (:fillet-radius-mm shroud) 2.5)) hh (double height)]
+    (str "// giemon_ohanashi_outer_shell.scad AWAI-4681 kotoba.giemon.cad\n" "fillet_radius = " fillet ";\nassembled_height = " hh ";\nbase_radius = 77.5;\nmodule outer_shell() { difference() { hull() { cylinder(h = assembled_height, r = base_radius, $fn = 64); translate([0,0,assembled_height]) sphere(r = base_radius, $fn = 64); } translate([0,0,2]) cylinder(h = assembled_height - 4, r = base_radius - 2.5, $fn = 64); } }\nmodule shutter_housing() { translate([0,-72.5,232]) cube([44,4,30], center=true); }\nouter_shell();\nshutter_housing();\n")))
+(defn- dist2d [[ax ay] [bx by]] (js/Math.sqrt (+ (* (- bx ax) (- bx ax)) (* (- by ay) (- by ay)))))
+(defn- aabb-overlap? [a b] (let [amin (:min a) amax (:max a) bmin (:min b) bmax (:max b)] (and (every? (fn [k] (< (nth amin k) (nth bmax k))) (range 3)) (every? (fn [k] (< (nth bmin k) (nth amax k))) (range 3)))))
+(defn check-pcb-parity [cad board]
+  (let [problems (atom []) maxd (atom 0.0) tol 0.2]
+    (let [ov (get-in cad [:pcb :outline-mm])] (when-not (and ov (= 90.0 (double (nth ov 0))) (= 65.0 (double (nth ov 1)))) (swap! problems conj "board-outline-mismatch")))
+    (doseq [mh (:mounting-holes board)] (let [des (:designator mh) got (:pcb-standoff-pos (get (:standoffs cad) des))] (if-not got (swap! problems conj (str "missing-standoff-" (kw-name des))) (let [d (dist2d [(:x mh) (:y mh)] got)] (swap! maxd max @maxd d) (when (> d tol) (swap! problems conj (str "standoff-shift-" (kw-name des))))))))
+    (doseq [ap (:apertures cad)] (let [des (:designator ap) comp (some (fn [c] (when (= (:designator c) des) c)) (:components board))] (if-not comp (swap! problems conj (str "missing-component-" (kw-name des))) (let [d (dist2d [(:x comp) (:y comp)] (:pos ap))] (swap! maxd max @maxd d) (when (> d tol) (swap! problems conj (str "aperture-shift-" (kw-name des))))))))
+    {:passed? (empty? @problems) :problems @problems :tolerance-mm tol :max-deviation-mm @maxd}))
+(defn check-kinematics-parity [cad head]
+  (let [problems (atom [])]
+    (when-not (and (= 280.0 (double (:height-mm cad))) (= 280 (:ohanashi/height-mm head))) (swap! problems conj "height-mismatch"))
+    (let [names (set (map :joint/name (:arm/chain head)))] (doseq [need ["base_rotation" "ear_left" "ear_right"]] (when-not (contains? names need) (swap! problems conj (str "missing-joint-" need)))))
+    (doseq [a (:stewart-anchors cad)] (when (> (js/Math.abs (- (double (:radius-mm a)) 55.0)) 0.2) (swap! problems conj "stewart-radius-drift")))
+    {:passed? (empty? @problems) :problems @problems :height-mm (:height-mm cad)}))
+(defn shutter-check [sh] (let [occ (double (or (:closed-occlusion-ratio sh) 0)) obs (boolean (:fov-obstructed sh)) ledc (boolean (:led-apertures-clear sh))] {:passed? (boolean (and (>= occ 1.0) (not obs) ledc)) :closed-occlusion-ratio occ :fov-obstructed? obs :led-apertures-clear? ledc}))
+(defn build-part [spec] (case (:kind spec) :revolve (revolve (mapv vec (:profile spec)) (int (:sectors spec))) :extrude (extrude-polygon (mapv vec (:points spec)) (vec (:direction spec))) :extrude-with-holes (extrude-polygon-with-holes (mapv vec (:points spec)) [(mapv vec (first (:holes spec)))] (vec (:direction spec))) (throw (js/Error. (str "unknown kind " (:kind spec))))))
+(defn build-assembly [cad]
+  (let [specs (vec (sort-by (fn [p] (kw-name (:part/id p))) (:parts cad)))
+        built (mapv (fn [spec] (let [s (build-part spec) mp (solid-mass-properties s) vol (double (:volume mp)) dens (double (or (:density-g-per-mm3 spec) 0.00124)) mass (* vol dens)] {:part/id (:part/id spec) :kind (:kind spec) :solid s :volume vol :mass-g mass :centroid (:centroid mp) :bounds (solid-bounds s) :surface-area (surface-area s) :material (or (:material spec) :pla) :density-g-per-mm3 dens :fillet-radius-mm (:fillet-radius-mm spec) :pinch-gaps-mm (vec (or (:pinch-gaps-mm spec) []))})) specs)
+        total (reduce + 0.0 (map :mass-g built))
+        com (if (pos? total) (mapv (fn [k] (/ (reduce + (map (fn [pp] (* (:mass-g pp) (nth (:centroid pp) k))) built)) total)) (range 3)) [0.0 0.0 0.0])]
+    {:assembly cad :parts built :total-mass-g total :center-of-mass com :base-support-radius-mm (double (or (get-in cad [:base :support-radius-mm]) 77.5)) :height-mm (double (or (:height-mm cad) 280.0))}))
+(defn cad-safety-gate
+  ([cad board head] (cad-safety-gate cad board head nil nil))
+  ([cad board head stl-text step-text]
+   (let [asm (build-assembly cad) problems (atom []) add (fn [x] (swap! problems conj x))
+         sh-spec (some (fn [pp] (when (= :physical-camera-shutter-slider (:part/id pp)) pp)) (:parts cad))
+         sc (when sh-spec (shutter-check sh-spec))
+         mating (set (map (fn [pr] #{(nth pr 0) (nth pr 1)}) (:mating-pairs cad))) parts (:parts asm)]
+     (doseq [pp parts g (:pinch-gaps-mm pp)] (let [gv (double g)] (when (and (>= gv 4.0) (< gv 12.0)) (add (str "finger-trap-pinch-" (kw-name (:part/id pp)))))))
+     (doseq [i (range (count parts)) j (range (inc i) (count parts))] (let [a (nth parts i) b (nth parts j)] (when (not (contains? mating #{(:part/id a) (:part/id b)})) (when (aabb-overlap? (:bounds a) (:bounds b)) (add (str "aabb-collision-" (kw-name (:part/id a)) "-" (kw-name (:part/id b))))))))
+     (let [pcb (check-pcb-parity cad board) kin (check-kinematics-parity cad head)
+           stl-ok (if stl-text (let [r (inspect-ascii-stl stl-text)] (when-not (:valid? r) (add "stl-invalid")) (:valid? r)) true)
+           step-ok (if step-text (let [r (validate-step step-text)] (when-not (:valid? r) (add "step-invalid")) (:valid? r)) true)
+           total (:total-mass-g asm) mass-ok (<= total 1480.0)
+           comr (let [c (:center-of-mass asm)] (js/Math.sqrt (+ (* (nth c 0) (nth c 0)) (* (nth c 1) (nth c 1)))))
+           com-ok (< comr (:base-support-radius-mm asm)) status-ok (= :in-design (:cad/status cad))]
+       (when-not (and sc (:passed? sc)) (add "shutter-failed"))
+       (when-not (:passed? pcb) (doseq [pp2 (:problems pcb)] (add (str "pcb-parity-" pp2)))) (when-not (:passed? kin) (doseq [pp2 (:problems kin)] (add (str "kinematics-parity-" pp2))))
+       (when-not mass-ok (add "mass-over-1480g")) (when-not com-ok (add "com-outside-support")) (when-not status-ok (add "cad-status-not-in-design"))
+       (doseq [pp parts] (when-not (and (pos? (:volume pp)) (watertight-solid? (:solid pp))) (add (str "non-watertight-" (kw-name (:part/id pp))))))
+       {:allowed (empty? @problems) :requires-owner? true :requires-owner-actions [:fabrication-order :3d-print-order :cnc-order :mold-order :st-certification] :blocked-by @problems :cad/status (:cad/status cad) :total-mass-g total :center-of-mass (:center-of-mass asm) :com-radial-mm comr :base-support-radius-mm (:base-support-radius-mm asm) :tip-margin-mm (- (:base-support-radius-mm asm) comr) :height-mm (:height-mm asm) :shutter sc :pcb-parity pcb :kinematics-parity kin :stl-valid? (boolean stl-ok) :step-valid? (boolean step-ok) :parts (mapv (fn [pp] {:part/id (:part/id pp) :volume-mm3 (:volume pp) :mass-g (:mass-g pp) :centroid (:centroid pp) :bounds (:bounds pp) :surface-area-mm2 (:surface-area pp)}) parts)}))))
+(defn cad-parity-oracles [cad]
+  (let [asm (build-assembly cad) frame (some (fn [pp] (when (= :head-internal-frame (:part/id pp)) pp)) (:parts asm))
+        stl (when frame (emit-ascii-stl (:solid frame) "giemon_ohanashi_internal_frame"))
+        step (emit-step (mapv (fn [pp] {:part/id (:part/id pp) :bounds (:bounds pp)}) (:parts asm)))
+        shroud (some (fn [pp] (when (= :child-safe-pinch-guard-shroud (:part/id pp)) pp)) (:parts asm))
+        scad (emit-scad shroud (:height-mm asm))]
+    {:stl stl :step step :scad scad :assembly asm}))

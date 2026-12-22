@@ -49,7 +49,9 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "SafetyEnvelope": "entityId",
   "GuardianDecision": "entityId",
   "CarrierPcbDesign": "entityId",
-  "PcbValidationReceipt": "entityId"
+  "PcbValidationReceipt": "entityId",
+  "MechanicalCadAssembly": "entityId",
+  "CadValidationReceipt": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "promote-product-stage": {
@@ -90,6 +92,10 @@ export const ACTION_BINDINGS = {
   },
   "validate-carrier-pcb": {
     "objectType": "PcbValidationReceipt",
+    "primaryKey": "entityId"
+  },
+  "validate-mechanical-cad": {
+    "objectType": "CadValidationReceipt",
     "primaryKey": "entityId"
   }
 } as const;

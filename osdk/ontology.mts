@@ -818,3 +818,98 @@ export const actionValidateCarrierPcb = defineCreateObjectAction({
     createdAt: reqTs(),
   },
 });
+
+// ---------------------------------------------------------------------------
+// Mechanical CAD assembly (AWAI-4681): MechanicalCadAssembly / CadValidationReceipt.
+// Decided fail-closed by kotoba.giemon.cad/cad-safety-gate via the domain
+// bridge (pinch, shutter, AABB, watertight/STEP/STL, CoM/mass, cross-parity).
+// Fabrication and ST certification stay owner-gated.
+// ---------------------------------------------------------------------------
+
+export const objMechanicalCadAssembly = defineObject({
+  apiName: "MechanicalCadAssembly",
+  displayName: "Mechanical CAD Assembly",
+  pluralDisplayName: "Mechanical CAD Assemblies",
+  description: "Wave 1 Giemon Ohanashi parametric CAD EDN assembly (in-design), validated fail-closed by kotoba.giemon.cad.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    assemblyName: str(),
+    cadStatus: str(),
+    fixturePath: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCadValidationReceipt = defineObject({
+  apiName: "CadValidationReceipt",
+  displayName: "CAD Validation Receipt",
+  pluralDisplayName: "CAD Validation Receipts",
+  description: "VALIDATE_ONLY -> VALIDATE_AND_EXECUTE receipt for a mechanical CAD assembly: pinch/shutter/AABB/watertight/CoM evidence decided by kotoba.giemon.cad; fabrication remains requiresOwner.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    assemblyName: str(),
+    totalMassG: dbl(),
+    comRadialMm: dbl(),
+    tipMarginMm: dbl(),
+    pcbParityPassed: bool(),
+    kinematicsParityPassed: bool(),
+    stlValid: bool(),
+    stepValid: bool(),
+    requiresOwner: bool(),
+    validatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCadAssemblyHasReceipt = defineLink({
+  apiName: "cadAssemblyHasReceipt",
+  one: {
+    object: objMechanicalCadAssembly,
+    metadata: { apiName: "cadValidationReceipts", displayName: "cadValidationReceipts", pluralDisplayName: "cadValidationReceipts", visibility: "NORMAL" },
+  },
+  toMany: {
+    object: objCadValidationReceipt,
+    metadata: { apiName: "mechanicalCadAssembly", displayName: "mechanicalCadAssembly", pluralDisplayName: "mechanicalCadAssembly", visibility: "NORMAL" },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const actionValidateMechanicalCad = defineCreateObjectAction({
+  objectType: objCadValidationReceipt,
+  apiName: "validate-mechanical-cad",
+  displayName: "Validate Mechanical CAD",
+  description: "Run the fail-closed mechanical CAD gate (kotoba.giemon.cad): pinch hazard, physical shutter occlusion/FOV, AABB collision, watertight STEP/STL, mass/CoM tip-over, PCB+kinematics cross-parity. Fabrication/certification stay requiresOwner.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    assemblyName: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
