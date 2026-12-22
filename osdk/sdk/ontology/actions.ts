@@ -8,3 +8,4 @@ export { syncKaigoGovernance } from './actions/syncKaigoGovernance.js';
 export { validateArticulationTorque } from './actions/validateArticulationTorque.js';
 export { validateCarrierPcb } from './actions/validateCarrierPcb.js';
 export { validateKodomoCommand } from './actions/validateKodomoCommand.js';
+export { validateMechanicalCad } from './actions/validateMechanicalCad.js';

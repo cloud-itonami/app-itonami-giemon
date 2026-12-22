@@ -15,7 +15,8 @@
             [kotoba.giemon :as giemon]
             [kotoba.giemon.governor :as gov]
             [kotoba.giemon.kodomo :as kodomo]
-            [kotoba.giemon.pcb :as pcb]))
+            [kotoba.giemon.pcb :as pcb]
+            [kotoba.giemon.cad :as cad]))
 
 (def fs (js/require "fs"))
 (def path (js/require "path"))
@@ -155,6 +156,26 @@
                                     (map (fn [b] {:rule (kw-name b) :detail "design gate blocked"}) (:blocked-by gate))))
            :facts {:boardName (:board/name board) :blockedBy (mapv kw-name (:blocked-by gate)) :requiresOwner true}})))))
 
+(defn- cad-verdict [repo-root req]
+  (let [cad-path (or (:cad-path req) "fixtures/giemon_ohanashi_cad/giemon_ohanashi_cad.edn")
+        board-path (or (:board-path req) "fixtures/giemon_ohanashi_carrier_pcb/giemon_ohanashi_carrier_pcb.edn")
+        head-path (or (:head-path req) "fixtures/giemon_ohanashi_head/giemon_ohanashi_head.edn")
+        read-edn (fn [pp] (try (edn/read-string (.readFileSync fs (.join path repo-root pp) "utf8")) (catch :default _ nil)))
+        cad-data (read-edn cad-path) board (read-edn board-path) head-tx (read-edn head-path)]
+    (if-not (and cad-data board head-tx)
+      {:domain "kotoba.giemon.cad/cad-safety-gate" :decision "deny" :violations [{:rule "unknown-cad" :detail (str "no readable CAD EDN at " cad-path)}]}
+      (let [head (into {} (map (fn [e] [(nth e 0) (unblob (nth e 1))]) (dissoc (first head-tx) :db/id)))
+            orp (try (cad/cad-parity-oracles cad-data) (catch :default _ nil))]
+        (if-not orp
+          {:domain "kotoba.giemon.cad/cad-safety-gate" :decision "deny" :violations [{:rule "cad-build-failed" :detail "CAD oracle generation failed"}]}
+          (let [stl-text (if (string? (:stl-text req)) (:stl-text req) (:stl orp))
+                step-text (if (string? (:step-text req)) (:step-text req) (:step orp))
+                gate (cad/cad-safety-gate cad-data board head stl-text step-text)]
+            (if (:allowed gate)
+              {:domain "kotoba.giemon.cad/cad-safety-gate" :decision "permit" :violations [] :facts {:assemblyName (:cad/name cad-data) :cadStatus (kw-name (:cad/status cad-data)) :totalMassG (:total-mass-g gate) :comRadialMm (:com-radial-mm gate) :tipMarginMm (:tip-margin-mm gate) :heightMm (:height-mm gate) :pcbParityPassed (boolean (:passed? (:pcb-parity gate))) :kinematicsParityPassed (boolean (:passed? (:kinematics-parity gate))) :stlValid true :stepValid true :requiresOwner true}}
+              {:domain "kotoba.giemon.cad/cad-safety-gate" :decision "deny" :violations (mapv (fn [b] {:rule b :detail "CAD safety gate blocked"}) (:blocked-by gate)) :facts {:assemblyName (:cad/name cad-data) :blockedBy (vec (:blocked-by gate)) :totalMassG (:total-mass-g gate) :requiresOwner true}})))))))
+
+
 (defn verdict [action repo-root raw-request]
   (let [req (js->clj raw-request :keywordize-keys true)]
     (case action
@@ -165,6 +186,7 @@
       "register-kodomo-unit" (kodomo-unit-verdict req)
       "record-guardian-decision" (kodomo-verdict repo-root req)
       "validate-carrier-pcb" (pcb-verdict repo-root req)
+      "validate-mechanical-cad" (cad-verdict repo-root req)
       {:domain "none" :decision "deny"
        :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
 

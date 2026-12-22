@@ -1,0 +1,37 @@
+(ns kotoba.giemon.cad-test
+  (:require [kotoba.lang.edn :as edn] [kotoba.io :as io] [kotoba.test :refer [deftest is testing]] [kotoba.giemon.cad :as cad]))
+(defn- load-cad [] (edn/read-string (slurp (io/file "fixtures" "giemon_ohanashi_cad" "giemon_ohanashi_cad.edn"))))
+(defn- load-board [] (edn/read-string (slurp (io/file "fixtures" "giemon_ohanashi_carrier_pcb" "giemon_ohanashi_carrier_pcb.edn"))))
+(defn- unblob [v] (if (string? v) (try (let [p (edn/read-string v)] (if (coll? p) p v)) (catch :default _ v)) v))
+(defn- load-head [] (let [tx (edn/read-string (slurp (io/file "fixtures" "giemon_ohanashi_head" "giemon_ohanashi_head.edn")))] (into {} (map (fn [e] [(nth e 0) (unblob (nth e 1))]) (dissoc (first tx) :db/id)))))
+(defn- gate [c] (let [orp (cad/cad-parity-oracles c)] (cad/cad-safety-gate c (load-board) (load-head) (:stl orp) (:step orp))))
+(defn- with-part [c id f] (update c :parts (fn [ps] (mapv (fn [p] (if (= (:part/id p) id) (f p) p)) ps))))
+(deftest cad-positive-test
+  (testing "canonical EDN in-design, gate allowed, mass and CoM recorded"
+    (let [c (load-cad) g (gate c)]
+      (is (= :in-design (:cad/status c)))
+      (is (true? (:allowed g)) (str (:blocked-by g)))
+      (is (true? (:requires-owner? g)))
+      (is (<= (:total-mass-g g) 1480.0))
+      (is (> (:tip-margin-mm g) 0.0))
+      (is (= 280.0 (:height-mm g))))))
+  (testing "oracles byte parity"
+    (let [c (load-cad) orp (cad/cad-parity-oracles c)
+          stl (slurp (io/file "fixtures" "giemon_ohanashi_cad" "giemon_ohanashi_internal_frame.stl"))
+          step (slurp (io/file "fixtures" "giemon_ohanashi_cad" "giemon_ohanashi_cad.step"))
+          scad (slurp (io/file "fixtures" "giemon_ohanashi_cad" "giemon_ohanashi_outer_shell.scad"))]
+      (is (= stl (:stl orp))) (is (= step (:step orp))) (is (= scad (:scad orp)))
+      (is (true? (:valid? (cad/inspect-ascii-stl stl)))) (is (true? (:valid? (cad/validate-step step))))))
+(deftest cad-fault-test
+  (testing "1 pinch 6.5mm refused"
+    (let [c (with-part (load-cad) :child-safe-pinch-guard-shroud (fn [p] (assoc p :pinch-gaps-mm [6.5])))] (is (false? (:allowed (gate c))))))
+  (testing "2 shutter exposed refused"
+    (let [c (with-part (load-cad) :physical-camera-shutter-slider (fn [p] (assoc p :closed-occlusion-ratio 0.4)))] (is (false? (:allowed (gate c))))))
+  (testing "3 standoff shift refused"
+    (let [c (assoc-in (load-cad) [:standoffs :MH1 :pcb-standoff-pos] [5.6 5.0])] (is (false? (:allowed (gate c))))))
+  (testing "4 stl broken refused"
+    (let [c (load-cad) g (cad/cad-safety-gate c (load-board) (load-head) "solid x\nendsolid x\n" nil)] (is (false? (:allowed g)))))
+  (testing "5 com outside refused via density shift on shutter"
+    (let [c (with-part (load-cad) :physical-camera-shutter-slider (fn [p] (assoc p :density-g-per-mm3 5.0)))] (is (false? (:allowed (gate c))))))
+  (testing "7 fabrication requires owner"
+    (is (= :fabrication-order (first (:requires-owner-actions (gate (load-cad))))))))

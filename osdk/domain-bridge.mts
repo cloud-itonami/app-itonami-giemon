@@ -32,6 +32,7 @@ export const DOMAIN_ACTION_ROUTES = {
   "validate-kodomo-command": "kotoba.giemon.kodomo/kodomo-command-gate over fixtures/giemon_ohanashi_head",
   "record-guardian-decision": "kotoba.giemon.kodomo/kodomo-command-gate guardian receipt (AWAI-4677)",
   "validate-carrier-pcb": "kotoba.giemon.pcb/pcb-design-gate over fixtures/giemon_ohanashi_carrier_pcb (AWAI-4679)",
+  "validate-mechanical-cad": "kotoba.giemon.cad/cad-safety-gate over fixtures/giemon_ohanashi_cad (AWAI-4681)",
 } as const;
 
 export const BRIDGE_SCRIPT = join(osdkDir, "domain_bridge.cljk");

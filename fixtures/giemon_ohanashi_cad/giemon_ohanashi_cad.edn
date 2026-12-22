@@ -1,0 +1,18 @@
+{:cad/status :in-design
+ :cad/name "giemon_ohanashi_cad"
+ :height-mm 280.0
+ :pcb {:outline-mm [90.0 65.0]}
+ :base {:support-radius-mm 77.5 :footprint-mm 155.0}
+ :standoffs {:MH1 {:pcb-standoff-pos [5.0 5.0]} :MH2 {:pcb-standoff-pos [85.0 5.0]} :MH3 {:pcb-standoff-pos [85.0 60.0]} :MH4 {:pcb-standoff-pos [5.0 60.0]}}
+ :apertures [{:designator :SW_CAM :pos [10.0 10.0]} {:designator :SW_MIC :pos [10.0 24.0]} {:designator :LED_CAM_ON :pos [26.0 10.0]} {:designator :LED_MIC_ON :pos [26.0 24.0]}]
+ :stewart {:lower-z-mm 40.0 :upper-z-mm 150.0}
+ :stewart-anchors [{:id 1 :radius-mm 55.0 :z-mm 40.0} {:id 2 :radius-mm 55.0 :z-mm 40.0} {:id 3 :radius-mm 55.0 :z-mm 40.0} {:id 4 :radius-mm 55.0 :z-mm 150.0} {:id 5 :radius-mm 55.0 :z-mm 150.0} {:id 6 :radius-mm 55.0 :z-mm 150.0}]
+ :mating-pairs [[:base-chassis-ring :stewart-lower-plate] [:stewart-lower-plate :stewart-upper-plate] [:stewart-upper-plate :head-internal-frame] [:head-internal-frame :physical-camera-shutter-slider] [:head-internal-frame :child-safe-pinch-guard-shroud] [:child-safe-pinch-guard-shroud :physical-camera-shutter-slider]]
+ :parts
+ [{:part/id :base-chassis-ring :kind :revolve :profile [[0.0 0.0 0.0] [77.5 0.0 0.0] [77.5 0.0 30.0] [70.0 0.0 30.0] [70.0 0.0 6.0] [0.0 0.0 6.0]] :sectors 32 :material :pla :density-g-per-mm3 0.00124 :pinch-gaps-mm [2.0]}
+  {:part/id :stewart-lower-plate :kind :extrude-with-holes :points [[-60.0 -60.0 40.0] [60.0 -60.0 40.0] [60.0 60.0 40.0] [-60.0 60.0 40.0]] :holes [[[ -18.0 -18.0 40.0] [18.0 -18.0 40.0] [18.0 18.0 40.0] [-18.0 18.0 40.0]]] :direction [0.0 0.0 4.0] :material :pla :density-g-per-mm3 0.00124 :pinch-gaps-mm [2.0]}
+  {:part/id :stewart-upper-plate :kind :extrude-with-holes :points [[-58.0 -58.0 150.0] [58.0 -58.0 150.0] [58.0 58.0 150.0] [-58.0 58.0 150.0]] :holes [[[ -16.0 -16.0 150.0] [16.0 -16.0 150.0] [16.0 16.0 150.0] [-16.0 16.0 150.0]]] :direction [0.0 0.0 4.0] :material :pla :density-g-per-mm3 0.00124 :pinch-gaps-mm [2.0]}
+  {:part/id :head-internal-frame :kind :extrude :points [[-25.0 -22.0 190.0] [25.0 -22.0 190.0] [25.0 22.0 190.0] [-25.0 22.0 190.0]] :direction [0.0 0.0 60.0] :material :pla :density-g-per-mm3 0.00124 :pinch-gaps-mm [2.0] :mounts {:camera :12mp-wide-angle-120deg :mic-array-channels 4 :speaker-w 5.0 :ear-servo-offsets-mm [60.0 -60.0]}}
+  {:part/id :physical-camera-shutter-slider :kind :extrude :points [[-22.0 -26.0 232.0] [22.0 -26.0 232.0] [22.0 -24.0 232.0] [-22.0 -24.0 232.0]] :direction [0.0 0.0 36.0] :material :pla :density-g-per-mm3 0.00124 :pinch-gaps-mm [14.0] :closed-occlusion-ratio 1.0 :fov-obstructed false :led-apertures-clear true :lens-radius-mm 9.0 :couples :SW_CAM :led :LED_CAM_ON}
+  {:part/id :child-safe-pinch-guard-shroud :kind :extrude :points [[-76.0 -76.0 252.0] [76.0 -76.0 252.0] [76.0 76.0 252.0] [-76.0 76.0 252.0]] :direction [0.0 0.0 3.0] :material :silicone :density-g-per-mm3 0.0011 :pinch-gaps-mm [2.5 14.0] :fillet-radius-mm 2.5 :total-height-mm 280.0}]}
+

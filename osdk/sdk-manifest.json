@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-giemon-v1",
   "ontologyApiName": "cloudItonamiAppItonamiGiemon",
-  "ontologySha256": "8d6e1ceafbfb72799dd05916bcb2b051be0822a6594bcd0a9138dfb65612c4d2",
-  "ontologyMetadataSha256": "1b89cc22d72f9261c236fa1f18addb83183a94383118f89e82fca45bb8424d5e",
-  "sdkTreeSha256": "957c3fb56d4a5c27a25422acf24a127b2b5239eda028d234edd14ec6312124f6",
-  "fileCount": 31,
+  "ontologySha256": "70b7abf9575604c87e2a6e4bf7efc49926275088a29ad481c125e82c0822135e",
+  "ontologyMetadataSha256": "22aaaf5ce81c01f8a518b4d847f27fa62c0265b7f1e40e32a3600bc76081b924",
+  "sdkTreeSha256": "dc4a293cf712ee32dbded97920367353edd7a568cf2ceb8de9a96c2807fb1de3",
+  "fileCount": 34,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,11 +12,11 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "56a6a03ff0e45ff449c5df23827c11e61c104168693f07c7de462ea631c9ce99"
+      "sha256": "0894ea154b2b4b8b686b1024d033da6763a3595d432d61a77d63f5b97fde0359"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "87809fdc40f4d5abf6ec73f365747b76d752fd20ed99251861d533b8845182c0"
+      "sha256": "dbf6819d547e39581206321b51c467debb323a9e949f6a808ccbbefefcb00314"
     },
     {
       "path": "sdk/ontology/actions/activateHermesProfile.ts",
@@ -59,6 +59,10 @@
       "sha256": "63d7f5d723871c2ac9bcd0c8807fb31b4edef60df424c03d706c48f2ec350798"
     },
     {
+      "path": "sdk/ontology/actions/validateMechanicalCad.ts",
+      "sha256": "308f8c5c00c9824fa7f5558bbcb8d538d5357f56cc14ad4ec5161b9dfc135549"
+    },
+    {
       "path": "sdk/ontology/agents.ts",
       "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
     },
@@ -72,11 +76,15 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "c784ece05027247b723334e9eabb04866c656e285ccf1098054b30dcee85c6a3"
+      "sha256": "6fb0b312889d3d5f82f9f0d3ebb7f99947ed42ac61d1e3d76e655cc7b4341045"
     },
     {
       "path": "sdk/ontology/objects/ArticulationKinematics.ts",
       "sha256": "5b71431cf979957e677deccd7ce643f5923e0a2377b05c6f162658cad8c4d56e"
+    },
+    {
+      "path": "sdk/ontology/objects/CadValidationReceipt.ts",
+      "sha256": "a8ab3f2266c146344bea91844c8d9c02b080b3180c7fad82f6bc45ff4d688b38"
     },
     {
       "path": "sdk/ontology/objects/CarrierPcbDesign.ts",
@@ -101,6 +109,10 @@
     {
       "path": "sdk/ontology/objects/KodomoCompanionUnit.ts",
       "sha256": "39bb3b3785e41436ff6dfb7ef84c59e7cb6d1e05b796e78fe2faadebd1a2070e"
+    },
+    {
+      "path": "sdk/ontology/objects/MechanicalCadAssembly.ts",
+      "sha256": "226a81e6b0caa25e217e1ebdb39bbb7f512fa6aa80937d9f41ae21a632496d31"
     },
     {
       "path": "sdk/ontology/objects/PcbValidationReceipt.ts",

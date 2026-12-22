@@ -9,6 +9,7 @@ export {
   validateArticulationTorque,
   validateCarrierPcb,
   validateKodomoCommand,
+  validateMechanicalCad,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -17,6 +18,7 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   ArticulationKinematics,
+  CadValidationReceipt,
   CarrierPcbDesign,
   GiemonKaigoApplication,
   GiemonProductModel,
@@ -24,6 +26,7 @@ export {
   GuardianDecision,
   HermesProfile,
   KodomoCompanionUnit,
+  MechanicalCadAssembly,
   SekaiShushuDomain,
   PcbValidationReceipt,
   SafetyEnvelope,

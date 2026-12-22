@@ -41,6 +41,7 @@ export const DOMAIN_PERMIT_CASES: Partial<Record<ActionApiName, unknown>> = {
     "guardian-approved": true,
   },
   "validate-carrier-pcb": { "board-path": "fixtures/giemon_ohanashi_carrier_pcb/giemon_ohanashi_carrier_pcb.edn" },
+  "validate-mechanical-cad": { "cad-path": "fixtures/giemon_ohanashi_cad/giemon_ohanashi_cad.edn" },
 };
 
 export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ rule: string; request: unknown }>>> = {
@@ -121,6 +122,9 @@ export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ ru
   ],
   "validate-carrier-pcb": [
     { rule: "unknown-board", request: { "board-path": "fixtures/giemon_ohanashi_carrier_pcb/nope.edn" } },
+  ],
+  "validate-mechanical-cad": [
+    { rule: "unknown-cad", request: { "cad-path": "fixtures/giemon_ohanashi_cad/nope.edn" } },
   ],
 
 };
