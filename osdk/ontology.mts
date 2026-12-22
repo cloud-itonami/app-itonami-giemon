@@ -726,3 +726,95 @@ export const actionRecordGuardianDecision = defineCreateObjectAction({
     createdAt: reqTs(),
   },
 });
+
+// ---------------------------------------------------------------------------
+// Carrier PCB design (AWAI-4679): CarrierPcbDesign / PcbValidationReceipt.
+// Decided fail-closed by kotoba.giemon.pcb/pcb-design-gate via the domain
+// bridge (ERC + DRC + SPICE privacy/eFuse + KiCad parity). Fabrication and
+// certification stay owner-gated and are never executed by an action here.
+// ---------------------------------------------------------------------------
+
+export const objCarrierPcbDesign = defineObject({
+  apiName: "CarrierPcbDesign",
+  displayName: "Carrier PCB Design",
+  pluralDisplayName: "Carrier PCB Designs",
+  description: "Wave 1 Giemon Ohanashi carrier PCB EDN design (in-design), validated fail-closed by kotoba.giemon.pcb (ERC/DRC/SPICE/KiCad parity).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    boardName: str(),
+    boardStatus: str(),
+    layerCount: int(),
+    fixturePath: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPcbValidationReceipt = defineObject({
+  apiName: "PcbValidationReceipt",
+  displayName: "PCB Validation Receipt",
+  pluralDisplayName: "PCB Validation Receipts",
+  description: "VALIDATE_ONLY -> VALIDATE_AND_EXECUTE receipt for a carrier PCB design: ERC/DRC/SPICE/KiCad evidence decided by kotoba.giemon.pcb; fabrication remains requiresOwner.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    boardName: str(),
+    ercViolationCount: int(),
+    drcViolationCount: int(),
+    spicePassed: bool(),
+    kicadParityValid: bool(),
+    requiresOwner: bool(),
+    validatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkDesignHasReceipt = defineLink({
+  apiName: "designHasReceipt",
+  one: {
+    object: objCarrierPcbDesign,
+    metadata: { apiName: "validationReceipts", displayName: "validationReceipts", pluralDisplayName: "validationReceipts", visibility: "NORMAL" },
+  },
+  toMany: {
+    object: objPcbValidationReceipt,
+    metadata: { apiName: "carrierPcbDesign", displayName: "carrierPcbDesign", pluralDisplayName: "carrierPcbDesign", visibility: "NORMAL" },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const actionValidateCarrierPcb = defineCreateObjectAction({
+  objectType: objPcbValidationReceipt,
+  apiName: "validate-carrier-pcb",
+  displayName: "Validate Carrier PCB",
+  description: "Run the fail-closed carrier PCB gate (kotoba.giemon.pcb): canonical ERC, DRC, SPICE privacy cutoff + servo eFuse, KiCad S-expression parity. Fabrication/certification stay requiresOwner.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    boardName: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});

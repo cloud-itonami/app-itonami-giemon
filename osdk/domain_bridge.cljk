@@ -14,7 +14,8 @@
             [kotoba.robotics :as rob]
             [kotoba.giemon :as giemon]
             [kotoba.giemon.governor :as gov]
-            [kotoba.giemon.kodomo :as kodomo]))
+            [kotoba.giemon.kodomo :as kodomo]
+            [kotoba.giemon.pcb :as pcb]))
 
 (def fs (js/require "fs"))
 (def path (js/require "path"))
@@ -132,6 +133,28 @@
     {:domain "kotoba.giemon/product" :decision "deny"
      :violations [{:rule "unknown-product" :detail (str (pr-str (:product req)) " is not in the Giemon product registry")}]}))
 
+
+(defn- pcb-verdict [repo-root req]
+  (let [board-path (or (:board-path req) "fixtures/giemon_ohanashi_carrier_pcb/giemon_ohanashi_carrier_pcb.edn")
+        board (try (edn/read-string (.readFileSync fs (.join path repo-root board-path) "utf8"))
+                   (catch :default _ nil))]
+    (if-not board
+      {:domain "kotoba.giemon.pcb/pcb-design-gate" :decision "deny"
+       :violations [{:rule "unknown-board" :detail (str "no readable board EDN at " board-path)}]}
+      (let [gate (pcb/pcb-design-gate board)]
+        (if (:allowed gate)
+          {:domain "kotoba.giemon.pcb/pcb-design-gate" :decision "permit" :violations []
+           :facts {:boardName (:board/name board) :boardStatus (kw-name (:board/status board))
+                   :ercViolations (count (:erc gate)) :drcViolations (count (:drc gate))
+                   :spicePassed (boolean (:passed? (:spice gate)))
+                   :requiresOwner true}}
+          {:domain "kotoba.giemon.pcb/pcb-design-gate" :decision "deny"
+           :violations (vec (concat (map (fn [v] {:rule (:rule-id v) :detail (:message v)}) (:erc gate))
+                                    (map (fn [v] {:rule (:rule-id v) :detail (:message v)}) (:drc gate))
+                                    (when-not (:passed? (:spice gate)) [{:rule "spice-privacy-or-efuse" :detail "SPICE privacy cutoff or servo eFuse check failed"}])
+                                    (map (fn [b] {:rule (kw-name b) :detail "design gate blocked"}) (:blocked-by gate))))
+           :facts {:boardName (:board/name board) :blockedBy (mapv kw-name (:blocked-by gate)) :requiresOwner true}})))))
+
 (defn verdict [action repo-root raw-request]
   (let [req (js->clj raw-request :keywordize-keys true)]
     (case action
@@ -141,6 +164,7 @@
       "validate-kodomo-command" (kodomo-verdict repo-root req)
       "register-kodomo-unit" (kodomo-unit-verdict req)
       "record-guardian-decision" (kodomo-verdict repo-root req)
+      "validate-carrier-pcb" (pcb-verdict repo-root req)
       {:domain "none" :decision "deny"
        :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
 

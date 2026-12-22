@@ -47,7 +47,9 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "GiemonKaigoApplication": "entityId",
   "KodomoCompanionUnit": "entityId",
   "SafetyEnvelope": "entityId",
-  "GuardianDecision": "entityId"
+  "GuardianDecision": "entityId",
+  "CarrierPcbDesign": "entityId",
+  "PcbValidationReceipt": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "promote-product-stage": {
@@ -84,6 +86,10 @@ export const ACTION_BINDINGS = {
   },
   "record-guardian-decision": {
     "objectType": "GuardianDecision",
+    "primaryKey": "entityId"
+  },
+  "validate-carrier-pcb": {
+    "objectType": "PcbValidationReceipt",
     "primaryKey": "entityId"
   }
 } as const;

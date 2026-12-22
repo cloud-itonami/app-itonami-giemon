@@ -1,4 +1,5 @@
 export { ArticulationKinematics } from './objects/ArticulationKinematics.js';
+export { CarrierPcbDesign } from './objects/CarrierPcbDesign.js';
 export { GiemonKaigoApplication } from './objects/GiemonKaigoApplication.js';
 export { GiemonProductModel } from './objects/GiemonProductModel.js';
 export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
@@ -6,6 +7,7 @@ export { GuardianDecision } from './objects/GuardianDecision.js';
 export { HermesProfile } from './objects/HermesProfile.js';
 export { KodomoCompanionUnit } from './objects/KodomoCompanionUnit.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { PcbValidationReceipt } from './objects/PcbValidationReceipt.js';
 export { SafetyEnvelope } from './objects/SafetyEnvelope.js';
 export { SimulationBenchmark } from './objects/SimulationBenchmark.js';
 export { SplitContract } from './objects/SplitContract.js';

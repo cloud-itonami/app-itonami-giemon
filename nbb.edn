@@ -3,7 +3,19 @@
 ;; scripts/migrate-clojure-test-to-kotoba-test.cljk; :paths copied from deps.edn.
 {:paths ["src" "resources"]
  :deps {
-        io.github.kotoba-lang/robotics
+        io.github.kotoba-lang/pcb
+        {:git/url "https://github.com/kotoba-lang/kotoba.git"
+         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
+         :deps/root "lib/kotoba.pcb"}
+        io.github.kotoba-lang/kicad
+        {:git/url "https://github.com/kotoba-lang/kotoba.git"
+         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
+         :deps/root "lib/kotoba.kicad"}
+        io.github.kotoba-lang/edu-berkeley-spice
+        {:git/url "https://github.com/kotoba-lang/kotoba.git"
+         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
+         :deps/root "lib/kotoba.eduBerkeleySpice"}
+                io.github.kotoba-lang/robotics
         {:git/url "https://github.com/kotoba-lang/kotoba.git"
          :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
          :deps/root "lib/kotoba.robotics"}
