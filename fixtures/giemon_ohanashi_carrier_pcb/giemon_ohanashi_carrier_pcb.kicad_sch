@@ -1,0 +1,549 @@
+(kicad_sch
+  (version 20230121)
+  (generator "kotoba.giemon.pcb")
+  (uuid "giemon-ohanashi-carrier-pcb")
+  (paper "A4")
+  (lib_symbols)
+  (symbol
+    (lib_id "R_1206")
+    (at 22 58 0)
+    (property "Reference" "F_BAT")
+    (property "Value" "5A")
+    (pin "1"
+      (uuid "F_BAT-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:JST_2P")
+    (at 14 58 0)
+    (property "Reference" "J_BAT_LIFEPO4")
+    (property "Value" "2S-LiFePO4-in")
+    (pin "1"
+      (uuid "J_BAT_LIFEPO4-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:CM4")
+    (at 45 32 0)
+    (property "Reference" "J_CM4")
+    (property "Value" "CM4-carrier")
+    (pin "1"
+      (uuid "J_CM4-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:tactile")
+    (at 6 40 0)
+    (property "Reference" "J_EAR_BTN_L")
+    (property "Value" "tactile")
+    (pin "1"
+      (uuid "J_EAR_BTN_L-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:tactile")
+    (at 84 40 0)
+    (property "Reference" "J_EAR_BTN_R")
+    (property "Value" "tactile")
+    (pin "1"
+      (uuid "J_EAR_BTN_R-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:mic-array")
+    (at 45 12 0)
+    (property "Reference" "J_MIC_ARRAY")
+    (property "Value" "4ch-PDM")
+    (pin "1"
+      (uuid "J_MIC_ARRAY-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:servo-header")
+    (at 82 40 0)
+    (property "Reference" "J_SERVO_BUS")
+    (property "Value" "TTL-bus-9ch")
+    (pin "1"
+      (uuid "J_SERVO_BUS-1")
+    )
+  )
+  (symbol
+    (lib_id "LED_0603")
+    (at 26 10 0)
+    (property "Reference" "LED_CAM_ON")
+    (property "Value" "red-LED-0603")
+    (pin "1"
+      (uuid "LED_CAM_ON-1")
+    )
+  )
+  (symbol
+    (lib_id "LED_0603")
+    (at 26 24 0)
+    (property "Reference" "LED_MIC_ON")
+    (property "Value" "red-LED-0603")
+    (pin "1"
+      (uuid "LED_MIC_ON-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 24 12 0)
+    (property "Reference" "R_LED_CAM")
+    (property "Value" "220")
+    (pin "1"
+      (uuid "R_LED_CAM-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 24 26 0)
+    (property "Reference" "R_LED_MIC")
+    (property "Value" "220")
+    (pin "1"
+      (uuid "R_LED_MIC-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 24 16 0)
+    (property "Reference" "R_SENSE_CAM1")
+    (property "Value" "10k")
+    (pin "1"
+      (uuid "R_SENSE_CAM1-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 24 18 0)
+    (property "Reference" "R_SENSE_CAM2")
+    (property "Value" "10k")
+    (pin "1"
+      (uuid "R_SENSE_CAM2-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 24 30 0)
+    (property "Reference" "R_SENSE_MIC1")
+    (property "Value" "10k")
+    (pin "1"
+      (uuid "R_SENSE_MIC1-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 24 32 0)
+    (property "Reference" "R_SENSE_MIC2")
+    (property "Value" "10k")
+    (pin "1"
+      (uuid "R_SENSE_MIC2-1")
+    )
+  )
+  (symbol
+    (lib_id "R_0603")
+    (at 78 52 0)
+    (property "Reference" "R_SERVO_ESD")
+    (property "Value" "10")
+    (pin "1"
+      (uuid "R_SERVO_ESD-1")
+    )
+  )
+  (symbol
+    (lib_id "R_2512")
+    (at 70 56 0)
+    (property "Reference" "R_SHUNT_SERVO")
+    (property "Value" "0.02")
+    (pin "1"
+      (uuid "R_SHUNT_SERVO-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:slide-switch")
+    (at 10 10 0)
+    (property "Reference" "SW_CAM")
+    (property "Value" "slide-switch")
+    (pin "1"
+      (uuid "SW_CAM-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:slide-switch")
+    (at 10 24 0)
+    (property "Reference" "SW_MIC")
+    (property "Value" "slide-switch")
+    (pin "1"
+      (uuid "SW_MIC-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:buck-2x2")
+    (at 28 48 0)
+    (property "Reference" "U_3V3_BUCK")
+    (property "Value" "3V3/2A-buck")
+    (pin "1"
+      (uuid "U_3V3_BUCK-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:buck-2x2")
+    (at 16 48 0)
+    (property "Reference" "U_5V_BUCK")
+    (property "Value" "5V/3A-buck")
+    (pin "1"
+      (uuid "U_5V_BUCK-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:amp-SOIC")
+    (at 60 12 0)
+    (property "Reference" "U_AMP_5W")
+    (property "Value" "5W-amp")
+    (pin "1"
+      (uuid "U_AMP_5W-1")
+    )
+  )
+  (symbol
+    (lib_id "SOIC-8")
+    (at 70 52 0)
+    (property "Reference" "U_EFUSE_SERVO")
+    (property "Value" "efuse-3A")
+    (pin "1"
+      (uuid "U_EFUSE_SERVO-1")
+    )
+  )
+  (symbol
+    (lib_id "custom:imu-QFN")
+    (at 45 52 0)
+    (property "Reference" "U_IMU")
+    (property "Value" "9DoF-IMU")
+    (pin "1"
+      (uuid "U_IMU-1")
+    )
+  )
+  (symbol
+    (lib_id "SOIC-8")
+    (at 24 58 0)
+    (property "Reference" "U_REVPROT")
+    (property "Value" "P-MOSFET")
+    (pin "1"
+      (uuid "U_REVPROT-1")
+    )
+  )
+  (symbol
+    (lib_id "SOT-23-5")
+    (at 32 58 0)
+    (property "Reference" "U_UVLO")
+    (property "Value" "supervisor")
+    (pin "1"
+      (uuid "U_UVLO-1")
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (12 10)
+      )
+      (xy
+        (25 10)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (12 24)
+      )
+      (xy
+        (25 24)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (30 50)
+      )
+      (xy
+        (43 34)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (18 50)
+      )
+      (xy
+        (43 32)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (72 52)
+      )
+      (xy
+        (69 56)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (45 33)
+      )
+      (xy
+        (62 12)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (46 34)
+      )
+      (xy
+        (6 41)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (44 34)
+      )
+      (xy
+        (84 41)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (12 58)
+      )
+      (xy
+        (16 46)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (47 34)
+      )
+      (xy
+        (25 16)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (47 32)
+      )
+      (xy
+        (25 30)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (43 30)
+      )
+      (xy
+        (46 52)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (43 31)
+      )
+      (xy
+        (46 52)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (47 31)
+      )
+      (xy
+        (47 12)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (45 34)
+      )
+      (xy
+        (47 10)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (27 10)
+      )
+      (xy
+        (23 12)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (27 24)
+      )
+      (xy
+        (23 26)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (79 52)
+      )
+      (xy
+        (80 42)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (44 30)
+      )
+      (xy
+        (80 40)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (47 30)
+      )
+      (xy
+        (70 54)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (25 58)
+      )
+      (xy
+        (14 50)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+  (wire
+    (pts
+      (xy
+        (14 58)
+      )
+      (xy
+        (19 58)
+      )
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+  )
+)

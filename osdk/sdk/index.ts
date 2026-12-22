@@ -7,6 +7,7 @@ export {
   registerKodomoUnit,
   syncKaigoGovernance,
   validateArticulationTorque,
+  validateCarrierPcb,
   validateKodomoCommand,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -16,6 +17,7 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   ArticulationKinematics,
+  CarrierPcbDesign,
   GiemonKaigoApplication,
   GiemonProductModel,
   RepositoryAnchor,
@@ -23,6 +25,7 @@ export {
   HermesProfile,
   KodomoCompanionUnit,
   SekaiShushuDomain,
+  PcbValidationReceipt,
   SafetyEnvelope,
   SimulationBenchmark,
   SplitContract,

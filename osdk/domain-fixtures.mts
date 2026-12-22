@@ -40,6 +40,7 @@ export const DOMAIN_PERMIT_CASES: Partial<Record<ActionApiName, unknown>> = {
     "referral-bounty-disabled": true,
     "guardian-approved": true,
   },
+  "validate-carrier-pcb": { "board-path": "fixtures/giemon_ohanashi_carrier_pcb/giemon_ohanashi_carrier_pcb.edn" },
 };
 
 export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ rule: string; request: unknown }>>> = {
@@ -118,6 +119,10 @@ export const DOMAIN_DENY_CASES: Partial<Record<ActionApiName, ReadonlyArray<{ ru
       },
     },
   ],
+  "validate-carrier-pcb": [
+    { rule: "unknown-board", request: { "board-path": "fixtures/giemon_ohanashi_carrier_pcb/nope.edn" } },
+  ],
+
 };
 
 /** Requests the real governor routes to human sign-off (escalate, never auto-permit). */

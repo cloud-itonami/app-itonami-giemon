@@ -1,0 +1,75 @@
+(ns kotoba.giemon.pcb-test
+  (:require [kotoba.lang.edn :as edn] [kotoba.io :as io] [kotoba.test :refer [deftest is testing]] [kotoba.giemon.pcb :as pcb]))
+(defn- load-board [] (edn/read-string (slurp (io/file "fixtures" "giemon_ohanashi_carrier_pcb" "giemon_ohanashi_carrier_pcb.edn"))))
+(defn- drop-component [board desig] (update board :components (fn [cs] (vec (remove #(= (:designator %) desig) cs)))))
+(defn- rule-ids [violations] (set (map :rule-id violations)))
+(deftest pcb-positive-gate-test
+  (testing "canonical libraries load and EDN fixture is the source of truth"
+    (let [board (load-board)]
+      (is (= :in-design (:board/status board)))
+      (is (= "giemon_ohanashi_carrier_pcb" (:board/name board)))
+      (is (true? (get (pcb/library-status) :pcb)))
+      (is (true? (get (pcb/library-status) :spice)))
+      (is (true? (get (pcb/library-status) :kicad)))))
+  (testing "ERC clean, DRC clean, SPICE privacy+servo pass, gate allowed"
+    (let [board (load-board) gate (pcb/pcb-design-gate board)]
+      (is (empty? (pcb/run-erc board)))
+      (is (empty? (pcb/run-drc board)))
+      (is (true? (:passed? (:spice gate))))
+      (is (true? (:allowed gate)))
+      (is (true? (:requires-owner? gate)))
+      (is (= [:manufacture-order :certification] (:requires-owner-actions gate))))))
+(deftest pcb-oracle-parity-test
+  (testing ".kicad_sch/.kicad_pcb/bom oracles regenerate byte-for-byte"
+    (let [board (load-board)
+          dir ["fixtures" "giemon_ohanashi_carrier_pcb"]
+          sch (slurp (apply io/file (conj dir "giemon_ohanashi_carrier_pcb.kicad_sch")))
+          pcb-text (slurp (apply io/file (conj dir "giemon_ohanashi_carrier_pcb.kicad_pcb")))
+          bom (edn/read-string (slurp (apply io/file (conj dir "giemon_ohanashi_carrier_pcb.bom.edn"))))
+          parity (pcb/pcb-parity-check board {:sch sch :pcb pcb-text :bom bom})]
+      (is (true? (:sch-match? parity)))
+      (is (true? (:pcb-match? parity)))
+      (is (true? (:bom-match? parity)))
+      (is (true? (:valid? (pcb/validate-kicad-sexp sch :sch))))
+      (is (true? (:valid? (pcb/validate-kicad-sexp pcb-text :pcb)))))))
+(deftest pcb-spice-privacy-test
+  (testing "OFF rails/LED/sense at zero, ON powered with LED in band"
+    (let [spice (pcb/spice-verify-privacy-cutoff (load-board))]
+      (doseq [[k ch] (:channels spice)]
+        (is (true? (:passed? ch)) (str k))
+        (is (<= (Math/abs (get-in ch [:off :rail-v])) 0.001))
+        (is (<= (Math/abs (get-in ch [:off :led-a])) 0.0001))
+        (is (>= (get-in ch [:on :rail-v]) 3.2))
+        (is (and (>= (get-in ch [:on :led-a]) 0.004) (<= (get-in ch [:on :led-a]) 0.015))))
+      (is (> (get-in spice [:servo :normal-rail-v]) 4.5))
+      (is (true? (get-in spice [:servo :overcurrent-tripped?]))))))
+(deftest pcb-fault-injection-test
+  (testing "1 bypass SW_CAM by rewiring 3V3_CAM pin to 3V3_SYS net -> ERC refused"
+    (let [board (load-board)
+          bad (update board :pins (fn [pins] (mapv (fn [p] (if (and (= (:component p) :SW_CAM) (= (:net p) "3V3_CAM")) (assoc p :net "3V3_SYS") p)) pins)))]
+      (is (contains? (rule-ids (pcb/run-erc bad)) "GC_cam_POWER_BYPASSED_SWITCH"))
+      (is (false? (:allowed (pcb/pcb-design-gate bad))))))
+  (testing "2 remove LED_CAM_ON -> ERC refused; moving LED upstream also refused"
+    (let [board (load-board)
+          no-led (drop-component board :LED_CAM_ON)
+          upstream (update board :pins (fn [pins] (mapv (fn [p] (if (= (:component p) :LED_CAM_ON) (assoc p :net "3V3_SYS") p)) pins)))]
+      (is (contains? (rule-ids (pcb/run-erc no-led)) "GC_PRIVACY_LED_NOT_HARDWIRED_DOWNSTREAM"))
+      (is (contains? (rule-ids (pcb/run-erc upstream)) "GC_PRIVACY_LED_NOT_HARDWIRED_DOWNSTREAM"))))
+  (testing "3 remove SW_MIC or LED_MIC_ON -> refused"
+    (let [board (load-board)]
+      (is (contains? (rule-ids (pcb/run-erc (drop-component board :SW_MIC))) "GC_mic_POWER_BYPASSED_SWITCH"))
+      (is (contains? (rule-ids (pcb/run-erc (drop-component board :LED_MIC_ON))) "GC_PRIVACY_LED_NOT_HARDWIRED_DOWNSTREAM"))))
+  (testing "4 remove servo eFuse or raise trip -> SPICE refused"
+    (let [board (load-board)
+          no-efuse (drop-component board :U_EFUSE_SERVO)
+          high-trip (assoc-in board [:servos :trip-a] 10.0)]
+      (is (false? (:passed? (pcb/spice-verify-privacy-cutoff no-efuse))))
+      (is (false? (:passed? (pcb/spice-verify-privacy-cutoff high-trip))))))
+  (testing "5 duplicate designator -> ERC; thin trace -> DRC"
+    (let [board (load-board)
+          dup (update board :components conj {:designator :SW_CAM :value "x" :footprint "R_0603" :x 50.0 :y 50.0 :safety-critical false :tags []})
+          thin (update board :traces (fn [ts] (assoc-in ts [0 :width-mm] 0.05)))]
+      (is (contains? (rule-ids (pcb/run-erc dup)) "ERC_DUPLICATE_DESIGNATOR"))
+      (is (contains? (rule-ids (pcb/run-drc thin)) "PCB_MIN_TRACE_WIDTH"))))
+  (testing "6 fabrication stays owner-gated even when design passes"
+    (is (true? (:requires-owner? (pcb/pcb-design-gate (load-board)))))))

@@ -21,7 +21,7 @@ import { dirname, join, resolve } from "node:path";
 const osdkDir = import.meta.dirname;
 
 /** Kotoba stdlib libraries the domain namespaces require, relative to KBB_HOME/lib. */
-export const DOMAIN_KOTOBA_LIBS = ["kotoba.text", "kotoba.edn", "kotoba.error", "kotoba.bytes", "kotoba.coll", "kotoba.robotics"] as const;
+export const DOMAIN_KOTOBA_LIBS = ["kotoba.text", "kotoba.edn", "kotoba.error", "kotoba.bytes", "kotoba.coll", "kotoba.robotics", "kotoba.pcb", "kotoba.kicad", "kotoba.eduBerkeleySpice"] as const;
 
 /** The .cljk namespaces each routed OSDK action is decided by. */
 export const DOMAIN_ACTION_ROUTES = {
@@ -31,6 +31,7 @@ export const DOMAIN_ACTION_ROUTES = {
   "register-kodomo-unit": "kotoba.giemon/product child-companion registry (AWAI-4677)",
   "validate-kodomo-command": "kotoba.giemon.kodomo/kodomo-command-gate over fixtures/giemon_ohanashi_head",
   "record-guardian-decision": "kotoba.giemon.kodomo/kodomo-command-gate guardian receipt (AWAI-4677)",
+  "validate-carrier-pcb": "kotoba.giemon.pcb/pcb-design-gate over fixtures/giemon_ohanashi_carrier_pcb (AWAI-4679)",
 } as const;
 
 export const BRIDGE_SCRIPT = join(osdkDir, "domain_bridge.cljk");

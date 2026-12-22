@@ -6,4 +6,5 @@ export { recordGuardianDecision } from './actions/recordGuardianDecision.js';
 export { registerKodomoUnit } from './actions/registerKodomoUnit.js';
 export { syncKaigoGovernance } from './actions/syncKaigoGovernance.js';
 export { validateArticulationTorque } from './actions/validateArticulationTorque.js';
+export { validateCarrierPcb } from './actions/validateCarrierPcb.js';
 export { validateKodomoCommand } from './actions/validateKodomoCommand.js';
